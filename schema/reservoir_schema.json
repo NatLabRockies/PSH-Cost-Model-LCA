@@ -1,0 +1,41 @@
+{
+    "$id": "reservoir_schema",
+
+    "type": "object",
+    "required": [ "volume", "surface_area", "dam" ],
+    "properties": {
+        "volume": {
+            "type": "number",
+            "description": "Volume of reservoir",
+            "minimum": 0,
+            "units": "m³"
+        },
+        "surface_area": {
+            "type": "number",
+            "description": "Surface area of reservoir",
+            "minimum": 0,
+            "units": "m²"
+        },
+        "elevation": {
+            "type": "number",
+            "description": "The elevation of the upper reservoir outlet",
+            "minimum": 0,
+            "maximum": 15000,
+            "units": "m"
+        },
+        "liner_material": {
+            "type": "string",
+            "description": "The material used to construct the reservoir liner",
+            "enum": [
+                "unlined",
+                "asphalt",
+                "geomembrane",
+                "clay",
+                "concrete"
+            ]
+        },
+        "dam": {
+            "$ref": "dam_schema"
+        }
+    }
+}
