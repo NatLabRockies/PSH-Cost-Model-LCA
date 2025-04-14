@@ -30,6 +30,12 @@ TURBINE_OIL_CONSTANT = 36.76
 def turbine_ghg(facility: PshFacility) -> List[LcaResult]:
     """
     Calculate the component and material GHG for the turbine
+
+    Parameters:
+    facility (PshFacility)
+
+    Return:
+    List[LcaResult]
     """
     ghg_materials: List[LcaResult] = []
     emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()

@@ -20,6 +20,12 @@ SULFUR_HEX_CONSTANT = 0.34
 def transmission_network_ghg(facility: PshFacility) -> List[LcaResult]:
     """
     Calculate the component and material GHG for the transmission network
+    
+    Parameters:
+    facility (PshFacility)
+
+    Return:
+    List[LcaResult]
     """
     ghg_materials: List[LcaResult] = []
     emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()

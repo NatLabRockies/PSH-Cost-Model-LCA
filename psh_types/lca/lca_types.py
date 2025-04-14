@@ -26,6 +26,12 @@ from constants.gwp_material import (
     RESERVOIR_LINER_CLAY_GWP_KG,
     RESERVOIR_LINER_CONCRETE_GWP_KG,
     RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
+    ELEC_MIDCASE_80_GWP_KWH,
+    ELEC_MIDCASE_100_GWP_KWH,
+    ELEC_0BY35_80_GWP_KWH,
+    ELEC_0BY35_100_GWP_KWH,
+    ELEC_0BY50_80_GWP_KWH,
+    ELEC_0BY50_100_GWP_KWH,
 )
 
 class TransportMethod(Enum):
@@ -199,6 +205,22 @@ class EmissionsMultipliersPerEfficiency(RootModel):
         RoundTripEfficiency.seventy_five_percent: EFFICIENCY_75_PERCENT_MULTIPLIER,
         RoundTripEfficiency.eighty_percent: EFFICIENCY_80_PERCENT_MULTIPLIER,
         RoundTripEfficiency.eighty_five_percent: EFFICIENCY_85_PERCENT_MULTIPLIER,
+    }
+
+    def __iter__(self):
+        return iter(self.root)
+
+    def __getitem__(self, item):
+        return self.root[item]
+    
+class GwpPerGrixMix(RootModel):
+    root: Dict[GridMix, float] = {
+        GridMix.midcase_80_year: ELEC_MIDCASE_80_GWP_KWH,
+        GridMix.zero_by_35_80_year: ELEC_0BY35_80_GWP_KWH,
+        GridMix.zero_by_50_80_year: ELEC_0BY50_80_GWP_KWH,
+        GridMix.midcase_100_year: ELEC_MIDCASE_100_GWP_KWH,
+        GridMix.zero_by_35_100_year: ELEC_0BY35_100_GWP_KWH,
+        GridMix.zero_by_50_100_year: ELEC_0BY50_100_GWP_KWH
     }
 
     def __iter__(self):

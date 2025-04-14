@@ -22,7 +22,6 @@ from psh_types.pydantic_types import (
     GridMix,
     RoundTripEfficiency,
     PlantLifetime,
-    DamMaterial,
     Reservoir
 )
 
@@ -30,9 +29,9 @@ from constants.conversions import (
     FT_PER_M,
     FT_PER_MILE,
     M3_PER_ACRE_FT,
-    M3_PER_CUBIC_YD,
     ACRE_FT_PER_FT3,
     SEC_PER_HOUR,
+    MWH_PER_GWH,
     W_PER_MW,
     WATER_DENSITY_KG_PER_M2
 )
@@ -41,7 +40,7 @@ from constants.psh_constants import *
 
 class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
-    horizontal_distance: PositiveInt = Field(gt=0, le=5000)
+    horizontal_distance: PositiveFloat = Field(gt=0, le=5000)
     upper_reservoir: Reservoir
     lower_reservoir: Reservoir
 
@@ -86,7 +85,7 @@ class PshFacility(BaseModel):
         # max_annual_gen = (capacity*8760)/(1+(1/pump_turbine_efficiency))
         # TODO: review max output percent. A facility can produce all day every day, so what (in theory)
         # is the maximum percentage of hours a facility could run?
-        return self._mean_gen_power_mw * HOURS_PER_YEAR * MAX_OUTPUT_PERCENT 
+        return self._mean_gen_power_mw * HOURS_PER_YEAR * MAX_OUTPUT_PERCENT / MWH_PER_GWH
     
     @field_validator('model_types', mode='after')
     def add_model_type_context(cls, model_types: Set[ModelType], info: ValidationInfo) -> Set[ModelType]:

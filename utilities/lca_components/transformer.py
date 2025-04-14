@@ -23,6 +23,12 @@ TRANSFORMER_STEEL_CONSTANT = 765
 def transformer_ghg(facility: PshFacility) -> List[LcaResult]:
     """
     Calculate the component and material GHG for the transformer
+
+    Parameters:
+    facility (PshFacility)
+
+    Return:
+    List[LcaResult]
     """
     ghg_materials: List[LcaResult] = []
     initial_transformer_calc = (

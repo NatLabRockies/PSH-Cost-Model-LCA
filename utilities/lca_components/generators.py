@@ -23,6 +23,12 @@ GENERATOR_CONSTANT_B = 101.32
 def generators_ghg(facility: PshFacility) -> List[LcaResult]:
     """
     Calculate the component and material GHG for the generator
+
+    Parameters:
+    facility (PshFacility)
+
+    Return:
+    List[LcaResult]
     """
     ghg_materials: List[LcaResult] = []
 

@@ -12,6 +12,7 @@ from utilities.lca_components.surge_chamber import surge_chamber_ghg
 from utilities.lca_components.transmission_network import transmission_network_ghg
 from utilities.lca_components.transformer import transformer_ghg
 from utilities.lca_components.turbine import turbine_ghg
+from utilities.lca_components.system import system_ghg
 from classes.PshFacility import PshFacility
 from psh_types.pydantic_types import PlantLifetime
 from psh_types.lca.lca_types import (
@@ -21,7 +22,7 @@ from psh_types.lca.lca_types import (
     LcaTransportQuantities
 )
 from constants.conversions import TONS_PER_M3, TONS_PER_KG
-from constants.gwp_material import GWP_G_KWH_MULTIPLIER
+from constants.gwp_material import GWP_G_KWH_MULTIPLIER, CONCRETE_GWP_M3
 
 # Global variables
 lca_output: LcaOutput = LcaOutput()
@@ -44,29 +45,49 @@ def run_lca(facility: PshFacility) -> LcaOutput:
     global plant_lifetime, annual_generation
     annual_generation = facility.annual_generation
     plant_lifetime = facility.plant_lifetime
-    processed_results: List[LcaResult] = []
+    component_results: List[LcaResult] = []
+
+    # Default size of anchors.
+    anchor_m3 = 40
+    component_results.extend([
+        LcaResult(
+            material_quantity=anchor_m3, 
+            gwp_per_unit=CONCRETE_GWP_M3, 
+            material='concrete', 
+            component='concrete_anchors', 
+            lifecycle_phase='construction_materials'
+        )
+    ])
 
     # Dams
-    processed_results.extend(dams_ghg(facility))
+    component_results.extend(dams_ghg(facility))
     # Reservoirs
-    processed_results.extend(reservoirs_ghg(facility))
+    component_results.extend(reservoirs_ghg(facility))
     # Penstocks, headraces, and tailraces.
-    processed_results.extend(water_channels_ghg(facility))
+    component_results.extend(water_channels_ghg(facility))
     # TODO: can we calculate powerhouse size from number of turbines?
     # Generators
-    processed_results.extend(generators_ghg(facility))
+    component_results.extend(generators_ghg(facility))
     # Surge chamber
-    # TODO: this boolean is not part of LCA
+    # TODO: this boolean is not part of LCA currently. The surge chamber materials are
+    # always calculated.
     if facility._surge_chamber_is_needed:
-        processed_results.extend(surge_chamber_ghg(facility))
+        component_results.extend(surge_chamber_ghg(facility))
     # Transmission network
-    processed_results.extend(transmission_network_ghg(facility))
+    component_results.extend(transmission_network_ghg(facility))
     # Transfomer
-    processed_results.extend(transformer_ghg(facility))
+    component_results.extend(transformer_ghg(facility))
     # Turbine
-    processed_results.extend(turbine_ghg(facility))
+    component_results.extend(turbine_ghg(facility))
 
-    calculate_ghg_for_results(processed_results)
+    calculate_ghg_for_results(component_results)
+
+    # System components
+    # NOTE: this must be called last as it include the GHG for transporting material
+    # quantities from previous calculations.
+    system_results = system_ghg(facility, transport_quantities)
+
+    calculate_ghg_for_results(system_results)
     return lca_output
 
 def calculate_ghg_for_results(lca_results: List[LcaResult]):
@@ -101,7 +122,7 @@ def ghg_calculation(total_gwp) -> float:
     Return:
     float: value of GHG calculation
     """
-    return total_gwp / annual_generation * plant_lifetime.value * GWP_G_KWH_MULTIPLIER
+    return total_gwp / (annual_generation * plant_lifetime.value) * GWP_G_KWH_MULTIPLIER
 
 def add_ghg_to_totals(ghg: PositiveFloat, result: LcaResult):
     """

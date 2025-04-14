@@ -1,10 +1,10 @@
 {
     "model_types": ["lca"],
     "upper_reservoir": {
-        "volume": 50000000,
-        "surface_area": 500000,
+        "volume": 1557178.0437,
+        "surface_area": 70572.341037,
         "liner_material": "unlined",
-        "elevation": 6000,
+        "elevation": 967,
         "dam": {
             "height": 20,
             "length": 200,
@@ -12,17 +12,17 @@
         }
     },
     "lower_reservoir": {
-        "volume": 40000000,
-        "surface_area": 400000,
+        "volume": 1462848.1707,
+        "surface_area": 70572.341037,
         "liner_material": "asphalt",
-        "elevation": 5000,
+        "elevation": 617,
         "dam": {
             "height": 20,
             "length": 200,
             "material": "earthen with concrete face"
         }
     },
-    "horizontal_distance": 2000,
+    "horizontal_distance": 3817.0040209547187,
     "stored_elec_grid_mix": "midcase_80_year",
     "round_trip_efficiency": 0.8,
     "plant_lifetime": 80,

@@ -54,9 +54,12 @@ class DamMaterial(Enum):
     roller_compacted_concrete = "roller-compacted concrete"
 
 class Dam(BaseModel):
-    height: PositiveInt
-    length: PositiveInt
+    height: PositiveFloat
+    length: PositiveFloat
     material: DamMaterial
+
+    # TODO: review dam volume calculations. LCA calculations for volume are
+    # much greater than cost model calcs, which are currently used here.
 
     @computed_field
     @property
@@ -108,9 +111,9 @@ class Dam(BaseModel):
 
 class Reservoir(BaseModel):
     dam: Dam
-    volume: PositiveInt
-    surface_area: PositiveInt
-    elevation: PositiveInt = Field(gt=0, le=15000)
+    volume: PositiveFloat
+    surface_area: PositiveFloat
+    elevation: PositiveFloat = Field(gt=0, le=15000)
     liner_material: Optional[LinerMaterial] = Field(default=None, validate_default=True)
 
     @field_validator('liner_material', mode='after')

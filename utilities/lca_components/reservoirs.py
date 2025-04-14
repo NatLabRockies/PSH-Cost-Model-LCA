@@ -92,7 +92,6 @@ def reservoirs_ghg(facility: PshFacility) -> List[LcaResult]:
         ))
 
         water_annual_refill_m3_year = reservoir.surface_area * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
-        print(f"grid mix: {facility.stored_elec_grid_mix}")
         ghg_materials.append(LcaResult(
             material_quantity=(water_annual_refill_m3_year * facility.plant_lifetime.value), 
             gwp_per_unit=annual_fill_gwp_per_grid_mix[facility.stored_elec_grid_mix], 
