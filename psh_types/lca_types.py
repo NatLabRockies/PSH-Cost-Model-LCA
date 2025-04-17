@@ -8,7 +8,7 @@ from pydantic import (
     Field,
     field_validator
 )
-from psh_types.pydantic_types import LinerMaterial, GridMix, RoundTripEfficiency
+from psh_types.gen_psh_types import LinerMaterial, GridMix, RoundTripEfficiency
 from constants.lca_constants import (
     EFFICIENCY_70_PERCENT_MULTIPLIER,
     EFFICIENCY_75_PERCENT_MULTIPLIER,

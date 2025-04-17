@@ -1,5 +1,5 @@
 {
-    "model_types": ["lca"],
+    "model_types": ["cost_model"],
     "upper_reservoir": {
         "volume": 1557178.0437,
         "surface_area": 70572.341037,

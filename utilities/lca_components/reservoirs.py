@@ -4,7 +4,7 @@ Functions for calculating the material quantities and GHG for a reservoir.
 import math
 from typing import List
 from classes.PshFacility import PshFacility
-from psh_types.lca.lca_types import (
+from psh_types.lca_types import (
     LinerMaterial,
     LcaResult,
     GwpPerLinerMaterial,

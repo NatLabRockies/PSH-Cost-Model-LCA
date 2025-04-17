@@ -4,7 +4,7 @@ Functions for calculating the material quantities and GHG for a turbine.
 
 from typing import List
 from classes.PshFacility import PshFacility
-from psh_types.lca.lca_types import LcaResult, EmissionsMultipliersPerEfficiency
+from psh_types.lca_types import LcaResult, EmissionsMultipliersPerEfficiency
 from constants.conversions import (
     TONS_PER_KG,
     G_PER_KG,

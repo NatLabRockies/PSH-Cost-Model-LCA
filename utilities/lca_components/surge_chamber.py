@@ -4,7 +4,7 @@ Functions for calculating the material quantities and GHG for a surge chamber.
 import math
 from typing import List
 from classes.PshFacility import PshFacility
-from psh_types.lca.lca_types import LcaResult
+from psh_types.lca_types import LcaResult
 from constants.conversions import (
     M3_PER_FT3,
     TONS_REINFORCE_STEEL_PER_M3,

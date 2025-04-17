@@ -1,0 +1,3 @@
+intake_type,multiplier_a,multiplier_b,multiplier_c,power_factor,additional_diameter
+horizontal,0.0154,-0.196,1E6,2,1.85
+vertical,0.0046,-0.0819,1E6,2,0.5993

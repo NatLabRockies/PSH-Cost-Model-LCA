@@ -8,8 +8,9 @@ from pydantic import ValidationError
 
 # from classes.ModeledFacility import ModeledFacility
 from classes.PshFacility import PshFacility
-from psh_types.pydantic_types import ModelType
+from psh_types.gen_psh_types import ModelType
 from utilities.lca_calculations import run_lca
+from utilities.cost_model_calculations import run_cost_model
 
 def printOutput(content, should_print_to_screen = True, output_file_path=None):
     """
@@ -116,6 +117,10 @@ def main():
 
         if ModelType.lca in psh_facility.model_types:
             output = run_lca(psh_facility)
+            print(output)
+        elif ModelType.cost_model in psh_facility.model_types:
+            print("running cost model")
+            output = run_cost_model(psh_facility)
             print(output)
         # print(psh_facility)
         # print(json.dumps(psh_facility.model_json_schema(), indent=2))

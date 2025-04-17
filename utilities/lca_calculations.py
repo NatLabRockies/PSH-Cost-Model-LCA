@@ -14,8 +14,8 @@ from utilities.lca_components.transformer import transformer_ghg
 from utilities.lca_components.turbine import turbine_ghg
 from utilities.lca_components.system import system_ghg
 from classes.PshFacility import PshFacility
-from psh_types.pydantic_types import PlantLifetime
-from psh_types.lca.lca_types import (
+from psh_types.gen_psh_types import PlantLifetime
+from psh_types.lca_types import (
     LcaOutput,
     LcaResult,
     LcaMaterialTransportMethods,

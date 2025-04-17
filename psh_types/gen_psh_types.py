@@ -6,7 +6,6 @@ from enum import Enum
 from typing import Optional
 from pydantic import (
     BaseModel,
-    PositiveInt,
     PositiveFloat,
     Field,
     field_validator,
@@ -52,6 +51,22 @@ class DamMaterial(Enum):
     earthen_with_concrete_face = "earthen with concrete face"
     rockfill_with_concrete_face = "rockfill with concrete face"
     roller_compacted_concrete = "roller-compacted concrete"
+
+class PowerstationGeology(Enum):
+    average = "average"
+    adverse = "adverse"
+
+class PowerstationLocation(Enum):
+    underground = "underground"
+    surface = "surface"
+
+class IntakeType(Enum):
+    horizontal = "horizontal"
+    vertical = "vertical"
+
+class TunnelingCondition(Enum):
+    average = "average"
+    poor = "poor"
 
 class Dam(BaseModel):
     height: PositiveFloat

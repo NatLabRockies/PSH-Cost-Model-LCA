@@ -17,12 +17,15 @@ from pydantic import (
     ValidationInfo,
 )
 
-from psh_types.pydantic_types import (
+from psh_types.gen_psh_types import (
     ModelType,
     GridMix,
     RoundTripEfficiency,
     PlantLifetime,
-    Reservoir
+    Reservoir,
+    PowerstationGeology,
+    PowerstationLocation,
+    IntakeType
 )
 
 from constants.conversions import (
@@ -49,6 +52,10 @@ class PshFacility(BaseModel):
     round_trip_efficiency: Optional[RoundTripEfficiency] = Field(title="Round Trip Efficiency", default=None, validate_default=True)
     plant_lifetime: Optional[PlantLifetime] = Field(title="Plant Lifetime", default=None, validate_default=True)
     transmission_line_length: Optional[PositiveInt] = Field(title="Transmission Line Length", default=None, gt=0, le=5000, validate_default=True)
+
+    powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
+    powerstation_location: PowerstationLocation = PowerstationLocation.underground
+    intake_type: IntakeType = IntakeType.horizontal
     # TODO: check if this should just be computed
     # annual_generation: Optional[PositiveInt] = Field(title="Annual Generation", default=None, gt=0, le=5000, validate_default=True)
 
