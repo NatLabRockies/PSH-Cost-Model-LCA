@@ -8,9 +8,10 @@ from pydantic import ValidationError
 
 # from classes.ModeledFacility import ModeledFacility
 from classes.PshFacility import PshFacility
+from classes.LifeCycleAssessment import LifeCycleAssessment
 from psh_types.gen_psh_types import ModelType
-from utilities.lca_calculations import run_lca
-from utilities.cost_model_calculations import run_cost_model
+# from utilities.lca_calculations import run_lca
+# from utilities.cost_model_calculations import run_cost_model
 
 def printOutput(content, should_print_to_screen = True, output_file_path=None):
     """
@@ -112,16 +113,21 @@ def main():
 
     # print(project_inputs)
     try:
-        psh_facility = PshFacility.model_validate(project_inputs, context={})
-        psh_facility.calculate_facility_sizes()
+        # psh_facility = PshFacility.model_validate(project_inputs, context={})
+        # psh_facility.calculate_facility_sizes()
+        # project_inputs['facility'] = psh_facility
+        # print(project_inputs)
 
-        if ModelType.lca in psh_facility.model_types:
-            output = run_lca(psh_facility)
-            print(output)
-        elif ModelType.cost_model in psh_facility.model_types:
-            print("running cost model")
-            output = run_cost_model(psh_facility)
-            print(output)
+        lca = LifeCycleAssessment.model_validate(project_inputs, context={})
+        lca.get_ghg_for_materials()
+
+        # if ModelType.lca in psh_facility.model_types:
+        #     output = run_lca(psh_facility)
+        #     print(output)
+        # elif ModelType.cost_model in psh_facility.model_types:
+        #     print("running cost model")
+        #     output = run_cost_model(psh_facility)
+        #     print(output)
         # print(psh_facility)
         # print(json.dumps(psh_facility.model_json_schema(), indent=2))
     except ValidationError as e:

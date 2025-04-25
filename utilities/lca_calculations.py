@@ -83,7 +83,7 @@ def run_lca(facility: PshFacility) -> LcaOutput:
     calculate_ghg_for_results(component_results)
 
     # System components
-    # NOTE: this must be called last as it include the GHG for transporting material
+    # NOTE: this must be called last as it includes the GHG for transporting material
     # quantities from previous calculations.
     system_results = system_ghg(facility, transport_quantities)
 
