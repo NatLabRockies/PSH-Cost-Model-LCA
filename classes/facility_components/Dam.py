@@ -46,6 +46,11 @@ CONCRETE_FACE_CONSTANT_C = 1.64
 RIPRAP_EST_THICKNESS_M = 0.6095999805 # 2ft
 RIPRAP_EST_HEIGHT_M = 6.09599980493 # 20ft
 
+# Cost model constants
+DAM_COST_MULTIPLIER_A = 7.75204
+DAM_COST_MULTIPLIER_B = 1000000
+DAM_COST_MULTIPLIER_C = 0.049591
+
 class DamMaterial(Enum):
     rockfill = "rockfill"
     earthen = "earthen"
@@ -57,10 +62,11 @@ class Dam(LcaComponent, CostModelComponent):
     height: PositiveFloat
     length: PositiveFloat
     material: DamMaterial
-    # Fields updated from PshFacility parent.
-    cost_model_context: Optional[CostModelContext] = None
 
     def get_material_gwp(self) -> List[LcaResult]:
+        """
+        Function definition from abstract base class LcaComponent
+        """
         results: List[LcaResult] = []
         if self._total_concrete_m3:
             results.append(LcaResult(
@@ -103,12 +109,16 @@ class Dam(LcaComponent, CostModelComponent):
         ))
         return results
 
-    def get_component_cost(self) -> List[CostModelResult]:
+    def get_component_costs(self, location: str) -> List[CostModelResult]:
         """
         Defined function from CostModelComponent abstract class
         """
-        results: List[CostModelResult] = []
-        return results
+        return [CostModelResult(
+            component_name=f"{location}_dam_spillway",
+            group_name="reservoirs_dams_waterways",
+            quantity=self.volume_cy,
+            base_unit_cost=self._unit_cost
+        )]
 
     # TODO: review dam volume calculations. LCA calculations for volume are
     # much greater than cost model calcs, which are currently used here.
@@ -133,20 +143,20 @@ class Dam(LcaComponent, CostModelComponent):
         dam_constant_c = 0.0707
 
         if self.material in [DamMaterial.earthen, DamMaterial.earthen_with_concrete_face]:
+            dam_constant_a = 0.0000905
+            dam_constant_b = 0.00386
+            dam_constant_c = 0.0707
+        elif self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
             dam_constant_a = 0.00006
             dam_constant_b = 0.017
-            dam_constant_c = 0.7412
-        elif self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
+            dam_constant_c = -0.7412
+        elif self.material == DamMaterial.roller_compacted_concrete:
             dam_constant_a = 0.00004
             dam_constant_b = 0.0099
-            dam_constant_c = 0.4173
-        elif self.material == DamMaterial.roller_compacted_concrete:
-            dam_constant_a = 0.00002
-            dam_constant_b = 0.0016
-            dam_constant_c = 0.2021
+            dam_constant_c = -0.4173
 
         return (
-            (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft - dam_constant_c) *
+            (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft + dam_constant_c) *
             (self.length_ft * DAM_VOLUME_CY_MULTIPLIER)
         )
     
@@ -155,54 +165,18 @@ class Dam(LcaComponent, CostModelComponent):
     def volume_m3(self) -> PositiveFloat:
         return self.volume_cy * M3_PER_ACRE_FT
     
-    # @computed_field
-    # @property
-    # def ghg_per_material(self) -> List[LcaResult]:
-    #     results: List[LcaResult] = []
-    #     if self._total_concrete_m3:
-    #         results.append(LcaResult(
-    #             material_quantity=self._total_concrete_m3, 
-    #             gwp_per_unit=CONCRETE_GWP_M3, 
-    #             material='concrete', 
-    #             component='dams', 
-    #             lifecycle_phase='construction_materials'
-    #         ))
-    #     if self._steel_reinforcing_kg:
-    #         results.append(LcaResult(
-    #             material_quantity=self._steel_reinforcing_kg, 
-    #             gwp_per_unit=STEEL_CONCRETE_REINFORCE_GWP_KG, 
-    #             material='steel_reinforcing', 
-    #             component='dams', 
-    #             lifecycle_phase='construction_materials'
-    #         ))
-    #     if self._sand_and_gravel_kg:
-    #         results.append(LcaResult(
-    #             material_quantity=self._sand_and_gravel_kg,
-    #             gwp_per_unit=EMBANKMENT_ROCKFILL_GWP_KG,
-    #             material='sand_and_gravel',
-    #             component='dams',
-    #             lifecycle_phase='construction_materials'
-    #         ))
-    #     if self._soil_kg:
-    #         results.append(LcaResult(
-    #             material_quantity=self._soil_kg,
-    #             gwp_per_unit=EMBANKMENT_EARTHFILL_GWP_KG,
-    #             material='soil',
-    #             component='dams',
-    #             lifecycle_phase='construction_materials'
-    #         ))
-    #     results.append(LcaResult(
-    #         material_quantity=self._riprap_kg,
-    #         gwp_per_unit=RIPRAP_GWP_KG,
-    #         material='riprap',
-    #         component='dams',
-    #         lifecycle_phase='construction_materials'
-    #     ))
-    #     return results
-    
     """
-    Private computed fields used by ghg_per_material()
+    Private computed fields used by ghg_per_material() and get_component_costs()
     """
+    @computed_field
+    @cached_property
+    def _unit_cost(self) -> NonNegativeFloat:
+        # TODO what are the significance of the multipliers? Better names?
+        return (
+            (DAM_COST_MULTIPLIER_A * self.volume_cy / DAM_COST_MULTIPLIER_B) /
+            (self.volume_cy / DAM_COST_MULTIPLIER_B - DAM_COST_MULTIPLIER_C)
+        )
+
     @computed_field
     @cached_property
     def _concrete_face_m3(self) -> NonNegativeFloat:

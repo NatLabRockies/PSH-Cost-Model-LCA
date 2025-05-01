@@ -1,24 +1,24 @@
 {
     "model_types": ["cost_model"],
     "upper_reservoir": {
-        "volume": 1557178.0437,
-        "surface_area": 70572.341037,
+        "volume": 23795098.128,
+        "surface_area": 772949.6,
         "liner_material": "unlined",
         "elevation": 967,
         "dam": {
-            "height": 20,
-            "length": 200,
+            "height": 36.576,
+            "length": 396.24,
             "material": "earthen"
         }
     },
     "lower_reservoir": {
-        "volume": 1462848.1707,
-        "surface_area": 70572.341037,
+        "volume": 24126904.742,
+        "surface_area": 659637.6,
         "liner_material": "asphalt",
         "elevation": 617,
         "dam": {
-            "height": 20,
-            "length": 200,
+            "height": 18.288,
+            "length": 335.28,
             "material": "earthen with concrete face"
         }
     },

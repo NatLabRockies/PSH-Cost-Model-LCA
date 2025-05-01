@@ -2,24 +2,13 @@ import abc, os, errno
 import pandas as pd
 from pathlib import Path
 from enum import Enum
-from typing import List, Literal, Dict, Union
+from typing import List, Optional, Union
 from pydantic import (
-    RootModel,
     BaseModel,
+    PositiveInt,
     PositiveFloat,
     NonNegativeFloat,
-    Field,
-    field_validator,
     computed_field
-)
-from psh_types.gen_psh_types import (
-    # PowerstationGeology, 
-    # PowerstationLocation,
-    # IntakeType,
-    # TunnelingCondition,
-    OutputItem,
-    OutputGroup,
-    OutputResult
 )
 
 CACHE_DIR = "../_cache"
@@ -130,36 +119,54 @@ class UsLocation(Enum):
 
 class CostModelResult(BaseModel):
     component_name: str
-    group_name: str
-    quantity: NonNegativeFloat
+    group_name: Union[str, None] = None
     base_unit_cost: NonNegativeFloat
+    quantity: NonNegativeFloat
+    location_factor: NonNegativeFloat = 0
+    inflation_factor: NonNegativeFloat = 0
+    market_adjustment_factor: NonNegativeFloat = 0
 
-class CostModelComponent(BaseModel, abc.ABC):
+    @computed_field
     @property
-    @abc.abstractmethod
-    def get_component_cost(self) -> List[CostModelResult]:
-        """Get a list of results of component costs"""
+    def adjusted_unit_cost(self) -> NonNegativeFloat:
+        return (
+            self.base_unit_cost * 
+            self.location_factor * 
+            self.inflation_factor * 
+            self.market_adjustment_factor
+        )
+    
+    @computed_field
+    @property
+    def total_component_cost(self) -> NonNegativeFloat:
+        return self.adjusted_unit_cost * self.quantity
 
 class CostModelContext(BaseModel):
-    inflation_factor: PositiveFloat
+    penstock_dia_ft: PositiveFloat = 0
+    num_tunnels: PositiveInt = 1
 
-class CostModelOutputs(OutputResult):
+class CostModelComponent(BaseModel, abc.ABC):
+    # Fields updated from PshFacility parent.
+    lca_context: Optional[CostModelContext] = None
+    
+    @property
+    @abc.abstractmethod
+    def get_component_costs(self) -> List[CostModelResult]:
+        """Get a list of results of component costs"""
+
+class CostModelOutput(BaseModel):
     total_cost: NonNegativeFloat = 0.0
-    groups: List[OutputGroup] = [
-        OutputGroup(
-            group_key="facility_components",
-            title="Facility Components",
-            items=[
-                OutputItem(label="Land and Land Rights", item_key='land', value=0.0),
-                OutputItem(label="Powerplant Structure", item_key='powerplant_structure', value=0.0)
-            ]
-        )
-    ]
+    component_costs: List[CostModelResult] = []
 
-class LocationAdjustmentFactor(BaseModel):
-    location: UsLocation
+class LocationFactor(BaseModel):
+    state: UsLocation
     material_cost: NonNegativeFloat
     equipment_rental: NonNegativeFloat
+
+class CostFactor(BaseModel):
+    component_name: str
+    inflation_factor: NonNegativeFloat
+    market_adjustment_factor: NonNegativeFloat
 
 class PowerstationCostFactor(BaseModel):
     geology: PowerstationGeology

@@ -1,8 +1,8 @@
 """
 PSH facility reservoir component with functions to compute LCA and cost model.
 """
-
-import math
+import math, abc
+import pandas as pd
 from enum import Enum
 from functools import cached_property
 from typing import Optional, ClassVar, Dict, List
@@ -13,14 +13,19 @@ from pydantic import (
     computed_field,
     ValidationInfo,
 )
-from classes.Dam import Dam
+from classes.facility_components.Dam import Dam
 from psh_types.gen_psh_types import ModelType
 from psh_types.lca_types import (
     LcaResult,
     LcaComponent,
-    LcaContext,
     GridMix, 
     EmissionsMultipliersPerEfficiency
+)
+from psh_types.cost_model_types import (
+    load_dataframe,
+    CostModelResult,
+    CostModelComponent,
+    IntakeCostFactor
 )
 
 from constants.conversions import (
@@ -71,16 +76,18 @@ class LinerMaterial(Enum):
     clay = "clay"
     concrete = "concrete"
 
-class Reservoir(LcaComponent):
+class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: review liner density and multiplier. What about unlined?
+    # TODO: add the calculations for reservoir liner
 
     dam: Dam
     volume: PositiveFloat
     surface_area: PositiveFloat
     elevation: PositiveFloat = Field(gt=0, le=15000)
     liner_material: Optional[LinerMaterial] = Field(default=None, validate_default=True)
-    # Fields updated from PshFacility parent.
-    lca_context: Optional[LcaContext] = None
+
+    # Non-mutable, class vars
+    cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('intake-unit-cost-factors')
 
     # Dictionary of mapped GWP for various inputs.
     emissions_multiplier_per_efficiency: ClassVar[EmissionsMultipliersPerEfficiency] = EmissionsMultipliersPerEfficiency()
@@ -99,8 +106,20 @@ class Reservoir(LcaComponent):
         LinerMaterial.geomembrane: RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
     }
 
+    @property
+    @abc.abstractmethod
+    def get_dam_costs(self) -> List[CostModelResult]:
+        """Get a cost of dam construction"""
+
+    @property
+    @abc.abstractmethod
+    def get_intake_outlet_costs(self) -> List[CostModelResult]:
+        """Get a cost of intakes and outlets"""
+
     def get_material_gwp(self) -> List[LcaResult]:
-        """"""
+        """
+        Function definition from abstract base class LcaComponent
+        """
         results: List[LcaResult] = []
         # Add GWP calculations from dam.
         results.extend(self.dam.get_material_gwp())
@@ -148,7 +167,11 @@ class Reservoir(LcaComponent):
                 component='reservoirs', 
                 lifecycle_phase='construction_materials'
             ))
-        # print(f"res facility_lifetime: {self.lca_context.plant_lifetime}")
+        return results
+    
+    def get_component_costs(self) -> List[CostModelResult]:
+        results: List[CostModelResult] = self.get_dam_costs()
+        results.append(self.get_intake_outlet_costs())
         return results
 
     @field_validator('liner_material', mode='after')
@@ -156,9 +179,17 @@ class Reservoir(LcaComponent):
         """
         Validate that the liner material is present for LCA calculations.
         """
-        if ModelType.lca in info.context.get('model_types', []) and liner_material == None:
+        if info.context and ModelType.lca in info.context.get('model_types', []) and liner_material == None:
             raise PydanticCustomError("missing", "The reservoir liner material is required for the LCA model")
         return liner_material
+
+    """
+    Private computed fields used by ghg_per_material() and get_component_costs()
+    """
+    @computed_field
+    @cached_property
+    def _intake_outlet_unit_cost(self) -> float:
+        return self.surface_area * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
 
     @computed_field
     @cached_property
@@ -225,4 +256,42 @@ class Reservoir(LcaComponent):
         return (
             self.lca_context.unit_rating_mw * self.lca_context.num_units *
             KG_PER_KW * KW_PER_MW
+        )
+    
+class UpperReservoir(Reservoir):
+    def get_dam_costs(self) -> List[CostModelResult]:
+        return self.dam.get_component_costs("upper")
+    
+    def get_intake_outlet_costs(self) -> CostModelResult:
+        matched_factors = self.cost_factors_df[
+            (self.cost_factors_df["intake_type"] == "vertical")
+        ]
+        if matched_factors.empty:
+            raise Exception(f"Could find intake cost factor for 'vertical'")
+
+        cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        return CostModelResult(
+            component_name="upper_intake_outlet_vertical",
+            group_name="reservoirs_dams_waterways",
+            quantity=self.cost_model_context.num_tunnels,
+            base_unit_cost=cost_factor.get_unit_cost(self.cost_model_context.penstock_dia_ft)
+        )
+    
+class LowerReservoir(Reservoir):
+    def get_dam_costs(self) -> List[CostModelResult]:
+        return self.dam.get_component_costs("lower")
+    
+    def get_intake_outlet_costs(self) -> CostModelResult:
+        matched_factors = self.cost_factors_df[
+            (self.cost_factors_df["intake_type"] == "horizontal")
+        ]
+        if matched_factors.empty:
+            raise Exception(f"Could find intake cost factor for 'horizontal'")
+
+        cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        return CostModelResult(
+            component_name="lower_intake_outlet_horizontal",
+            group_name="reservoirs_dams_waterways",
+            quantity=self.cost_model_context.num_tunnels,
+            base_unit_cost=cost_factor.get_unit_cost(self.cost_model_context.penstock_dia_ft)
         )

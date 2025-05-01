@@ -1,6 +1,6 @@
 import abc
 from enum import Enum
-from typing import List, Dict
+from typing import List, Dict, Optional
 from pydantic import (
     RootModel,
     BaseModel,
@@ -10,8 +10,6 @@ from pydantic import (
     Field,
     field_validator
 )
-# from psh_types.gen_psh_types import GridMix, RoundTripEfficiency
-# from classes.Reservoir import LinerMaterial
 from constants.lca_constants import (
     EFFICIENCY_70_PERCENT_MULTIPLIER,
     EFFICIENCY_75_PERCENT_MULTIPLIER,
@@ -19,16 +17,6 @@ from constants.lca_constants import (
     EFFICIENCY_85_PERCENT_MULTIPLIER,
 )
 from constants.gwp_material import (
-    WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3,
-    WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3,
-    WATER_ANNUAL_MAKEUP_0BY50_80_GWP_M3,
-    WATER_ANNUAL_MAKEUP_MIDCASE_100_GWP_M3,
-    WATER_ANNUAL_MAKEUP_0BY35_100_GWP_M3,
-    WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3,
-    RESERVOIR_LINER_ASPHALT_GWP_KG,
-    RESERVOIR_LINER_CLAY_GWP_KG,
-    RESERVOIR_LINER_CONCRETE_GWP_KG,
-    RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
     ELEC_MIDCASE_80_GWP_KWH,
     ELEC_MIDCASE_100_GWP_KWH,
     ELEC_0BY35_80_GWP_KWH,
@@ -154,19 +142,31 @@ class LcaResult(BaseModel):
         lifecycle_phase_keys = LcaLifecyclePhases.model_fields.keys()
         assert lifecycle_phase in lifecycle_phase_keys
         return lifecycle_phase
-    
-class LcaComponent(BaseModel, abc.ABC):
-    @property
-    @abc.abstractmethod
-    def get_material_gwp(self) -> List[LcaResult]:
-        """Get a list of results for use in calculating GHG"""
 
 class LcaContext(BaseModel):
     plant_lifetime: PlantLifetime
     stored_elec_grid_mix: GridMix
     round_trip_efficiency: RoundTripEfficiency
+    annual_generation: NonNegativeFloat
     num_units: PositiveInt
+    num_tunnels: PositiveInt
     unit_rating_mw: NonNegativeFloat
+    adjusted_tunnel_dia_ft: NonNegativeFloat
+    upper_tunnel_length_ft: NonNegativeFloat
+    vertical_shaft_length_ft: NonNegativeFloat
+    tailrace_length_ft: NonNegativeFloat
+    penstock_length_ft: NonNegativeFloat
+    penstock_dia_ft: NonNegativeFloat
+    transmission_line_length: NonNegativeFloat
+
+class LcaComponent(BaseModel, abc.ABC):
+    # Fields updated from PshFacility parent.
+    lca_context: Optional[LcaContext] = None
+
+    @property
+    @abc.abstractmethod
+    def get_material_gwp(self) -> List[LcaResult]:
+        """Get a list of results for use in calculating GHG"""
     
 class LcaMaterialQuantities(BaseModel):
     concrete: NonNegativeFloat = 0.0
@@ -203,36 +203,6 @@ class LcaTransportQuantities(RootModel):
     def __getitem__(self, item):
         return self.root[item]
     
-class GwpPerLinerMaterial(RootModel):
-    # root: Dict[LinerMaterial, float] = {
-    #     LinerMaterial.asphalt: RESERVOIR_LINER_ASPHALT_GWP_KG,
-    #     LinerMaterial.clay: RESERVOIR_LINER_CLAY_GWP_KG,
-    #     LinerMaterial.concrete: RESERVOIR_LINER_CONCRETE_GWP_KG,
-    #     LinerMaterial.geomembrane: RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
-    # }
-
-    def __iter__(self):
-        return iter(self.root)
-
-    def __getitem__(self, item):
-        return self.root[item]
-
-class AnnualFillGwpPerGridMix(RootModel):
-    # root: Dict[GridMix, float] = {
-    #     GridMix.midcase_80_year: WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3,
-    #     GridMix.zero_by_35_80_year: WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3,
-    #     GridMix.zero_by_50_80_year: WATER_ANNUAL_MAKEUP_0BY50_80_GWP_M3,
-    #     GridMix.midcase_100_year: WATER_ANNUAL_MAKEUP_MIDCASE_100_GWP_M3,
-    #     GridMix.zero_by_35_100_year: WATER_ANNUAL_MAKEUP_0BY35_100_GWP_M3,
-    #     GridMix.zero_by_50_100_year: WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3
-    # }
-
-    def __iter__(self):
-        return iter(self.root)
-
-    def __getitem__(self, item):
-        return self.root[item]
-    
 class EmissionsMultipliersPerEfficiency(RootModel):
     root: Dict[RoundTripEfficiency, float] = {
         RoundTripEfficiency.seventy_percent: EFFICIENCY_70_PERCENT_MULTIPLIER,
@@ -248,14 +218,14 @@ class EmissionsMultipliersPerEfficiency(RootModel):
         return self.root[item]
     
 class GwpPerGrixMix(RootModel):
-    # root: Dict[GridMix, float] = {
-    #     GridMix.midcase_80_year: ELEC_MIDCASE_80_GWP_KWH,
-    #     GridMix.zero_by_35_80_year: ELEC_0BY35_80_GWP_KWH,
-    #     GridMix.zero_by_50_80_year: ELEC_0BY50_80_GWP_KWH,
-    #     GridMix.midcase_100_year: ELEC_MIDCASE_100_GWP_KWH,
-    #     GridMix.zero_by_35_100_year: ELEC_0BY35_100_GWP_KWH,
-    #     GridMix.zero_by_50_100_year: ELEC_0BY50_100_GWP_KWH
-    # }
+    root: Dict[GridMix, float] = {
+        GridMix.midcase_80_year: ELEC_MIDCASE_80_GWP_KWH,
+        GridMix.zero_by_35_80_year: ELEC_0BY35_80_GWP_KWH,
+        GridMix.zero_by_50_80_year: ELEC_0BY50_80_GWP_KWH,
+        GridMix.midcase_100_year: ELEC_MIDCASE_100_GWP_KWH,
+        GridMix.zero_by_35_100_year: ELEC_0BY35_100_GWP_KWH,
+        GridMix.zero_by_50_100_year: ELEC_0BY50_100_GWP_KWH
+    }
 
     def __iter__(self):
         return iter(self.root)

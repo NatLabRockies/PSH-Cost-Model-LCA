@@ -30,7 +30,14 @@ from psh_types.gen_psh_types import (
     # TunnelingCondition
 )
 
-from classes.Reservoir import Reservoir
+from classes.facility_components.Reservoir import UpperReservoir, LowerReservoir
+from classes.facility_components.WaterChannel import Headrace, Tailrace
+from classes.facility_components.Penstock import Penstock
+from classes.facility_components.Generator import Generator
+from classes.facility_components.SurgeChamber import SurgeChamber
+from classes.facility_components.TransmissionNetwork import TransmissionNetwork
+from classes.facility_components.Transformer import Transformer
+from classes.facility_components.Turbine import Turbine
 
 from constants.conversions import (
     FT_PER_M,
@@ -48,21 +55,18 @@ from constants.psh_constants import *
 class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
     horizontal_distance: PositiveFloat = Field(gt=0, le=5000)
-    upper_reservoir: Reservoir
-    lower_reservoir: Reservoir
+    upper_reservoir: UpperReservoir
+    lower_reservoir: LowerReservoir
 
-    # LCA-specific inputs (required when running the LCA model)
-    # stored_elec_grid_mix: Optional[GridMix] = Field(title="Stored Electricity Grid Mix", default=None, validate_default=True)
-    # round_trip_efficiency: Optional[RoundTripEfficiency] = Field(title="Round Trip Efficiency", default=None, validate_default=True)
-    # plant_lifetime: Optional[PlantLifetime] = Field(title="Plant Lifetime", default=None, validate_default=True)
-    # transmission_line_length: Optional[PositiveInt] = Field(title="Transmission Line Length", default=None, gt=0, le=5000, validate_default=True)
-
-    # Cost model-specific inputs (uses defaults unless user provides different values)
-    # powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
-    # powerstation_location: PowerstationLocation = PowerstationLocation.underground
-    # intake_type: IntakeType = IntakeType.horizontal
-    # tunneling_condition: TunnelingCondition = TunnelingCondition.poor
-    # substation_voltage_kv: PositiveFloat = 500
+    # LCA and cost model component classes
+    headrace: Headrace = Headrace()
+    tailrace: Tailrace = Tailrace()
+    penstock: Penstock = Penstock()
+    generator: Generator = Generator()
+    surge_chamber: SurgeChamber = SurgeChamber()
+    transmission_network: TransmissionNetwork = TransmissionNetwork()
+    transformer: Transformer = Transformer()
+    turbine: Turbine = Turbine()
 
     # "Computed" field for number of tunnels.
     # @see model_post_init for more details.
@@ -123,7 +127,7 @@ class PshFacility(BaseModel):
         # max_annual_gen = (capacity*8760)/(1+(1/pump_turbine_efficiency))
         # TODO: review max output percent. A facility can produce all day every day, so what (in theory)
         # is the maximum percentage of hours a facility could run?
-        return self._mean_gen_power_mw * HOURS_PER_YEAR * MAX_OUTPUT_PERCENT / MWH_PER_GWH
+        return self.mean_gen_power_mw * HOURS_PER_YEAR * MAX_OUTPUT_PERCENT / MWH_PER_GWH
     
     @field_validator('model_types', mode='after')
     def add_model_type_context(cls, model_types: Set[ModelType], info: ValidationInfo) -> Set[ModelType]:
@@ -134,7 +138,6 @@ class PshFacility(BaseModel):
         """
         # if info.context is None:
         #     info.context = {}
-        # print("add to context")
         # print(info.context)
         if info.context is not None:
             info.context.update({'model_types': model_types})
@@ -289,6 +292,7 @@ class PshFacility(BaseModel):
     def penstock_dia_ft(self) -> NonNegativeFloat:
         # TODO: what are 4 and 0.5 in this case? Move to constants.
         penstock_velocity = PENSTOCK_VELOCITY_CONSTANT * self.max_gross_head_ft + ADDITIONAL_PENSTOCK_VELOCITY
+        # TODO: spreadsheet seems to us num_tunnels rather than num_units
         return (((self.max_gen_discharge_cfs / self.num_units) / penstock_velocity) * 4 / math.pi) ** 0.5
 
     @computed_field

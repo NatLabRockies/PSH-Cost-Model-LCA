@@ -9,6 +9,7 @@ from pydantic import ValidationError
 # from classes.ModeledFacility import ModeledFacility
 from classes.PshFacility import PshFacility
 from classes.LifeCycleAssessment import LifeCycleAssessment
+from classes.CostModel import CostModel
 from psh_types.gen_psh_types import ModelType
 # from utilities.lca_calculations import run_lca
 # from utilities.cost_model_calculations import run_cost_model
@@ -119,7 +120,9 @@ def main():
         # print(project_inputs)
 
         lca = LifeCycleAssessment.model_validate(project_inputs, context={})
-        lca.get_ghg_for_materials()
+        lca.get_results()
+        # cost_model = CostModel.model_validate(project_inputs, context={})
+        # cost_model.get_results()
 
         # if ModelType.lca in psh_facility.model_types:
         #     output = run_lca(psh_facility)
