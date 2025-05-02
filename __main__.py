@@ -119,10 +119,10 @@ def main():
         # project_inputs['facility'] = psh_facility
         # print(project_inputs)
 
-        lca = LifeCycleAssessment.model_validate(project_inputs, context={})
-        lca.get_results()
-        # cost_model = CostModel.model_validate(project_inputs, context={})
-        # cost_model.get_results()
+        # lca = LifeCycleAssessment.model_validate(project_inputs, context={})
+        # lca.get_results()
+        cost_model = CostModel.model_validate(project_inputs, context={})
+        cost_model.get_results()
 
         # if ModelType.lca in psh_facility.model_types:
         #     output = run_lca(psh_facility)

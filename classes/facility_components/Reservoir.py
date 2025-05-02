@@ -5,7 +5,7 @@ import math, abc
 import pandas as pd
 from enum import Enum
 from functools import cached_property
-from typing import Optional, ClassVar, Dict, List
+from typing import Optional, ClassVar, Dict, List, Union
 from pydantic import (
     PositiveFloat,
     Field,
@@ -85,6 +85,9 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     surface_area: PositiveFloat
     elevation: PositiveFloat = Field(gt=0, le=15000)
     liner_material: Optional[LinerMaterial] = Field(default=None, validate_default=True)
+
+    # Private variables.
+    _intake_cost_factor: Union[IntakeCostFactor, None] = None
 
     # Non-mutable, class vars
     cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('intake-unit-cost-factors')
@@ -257,6 +260,19 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
             self.lca_context.unit_rating_mw * self.lca_context.num_units *
             KG_PER_KW * KW_PER_MW
         )
+
+    @computed_field
+    @property
+    def _intake_unit_cost(self) -> float:
+        """
+        Non-cached value
+        """
+        if self._intake_cost_factor == None:
+            return 0
+        return (
+            self._intake_cost_factor.multiplier_a * self.cost_model_context.penstock_dia_ft ** self._intake_cost_factor.power_factor + 
+            self._intake_cost_factor.multiplier_b * self.cost_model_context.penstock_dia_ft + self._intake_cost_factor.additional_diameter
+        ) * self._intake_cost_factor.multiplier_c
     
 class UpperReservoir(Reservoir):
     def get_dam_costs(self) -> List[CostModelResult]:
@@ -269,12 +285,12 @@ class UpperReservoir(Reservoir):
         if matched_factors.empty:
             raise Exception(f"Could find intake cost factor for 'vertical'")
 
-        cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
         return CostModelResult(
             component_name="upper_intake_outlet_vertical",
             group_name="reservoirs_dams_waterways",
             quantity=self.cost_model_context.num_tunnels,
-            base_unit_cost=cost_factor.get_unit_cost(self.cost_model_context.penstock_dia_ft)
+            base_unit_cost=self._intake_unit_cost
         )
     
 class LowerReservoir(Reservoir):
@@ -288,10 +304,10 @@ class LowerReservoir(Reservoir):
         if matched_factors.empty:
             raise Exception(f"Could find intake cost factor for 'horizontal'")
 
-        cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
         return CostModelResult(
             component_name="lower_intake_outlet_horizontal",
             group_name="reservoirs_dams_waterways",
             quantity=self.cost_model_context.num_tunnels,
-            base_unit_cost=cost_factor.get_unit_cost(self.cost_model_context.penstock_dia_ft)
+            base_unit_cost=self._intake_unit_cost
         )

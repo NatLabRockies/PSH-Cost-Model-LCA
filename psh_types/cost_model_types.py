@@ -142,12 +142,17 @@ class CostModelResult(BaseModel):
         return self.adjusted_unit_cost * self.quantity
 
 class CostModelContext(BaseModel):
-    penstock_dia_ft: PositiveFloat = 0
+    penstock_dia_ft: NonNegativeFloat = 0
     num_tunnels: PositiveInt = 1
+    tunneling_condition: TunnelingCondition = TunnelingCondition.average
+    upper_tunnel_length_ft: NonNegativeFloat
+    adjusted_tunnel_dia_ft: NonNegativeFloat = 0
+    mean_gross_head_ft: NonNegativeFloat = 0
+    tailrace_length_ft: NonNegativeFloat = 0
 
 class CostModelComponent(BaseModel, abc.ABC):
     # Fields updated from PshFacility parent.
-    lca_context: Optional[CostModelContext] = None
+    cost_model_context: Optional[CostModelContext] = None
     
     @property
     @abc.abstractmethod
@@ -217,25 +222,12 @@ class IntakeCostFactor(BaseModel):
     power_factor: float
     additional_diameter: float
 
-    def get_unit_cost(self, penstock_dia_ft: PositiveFloat) -> NonNegativeFloat:
-        return (
-                self.multiplier_a * penstock_dia_ft ** self.power_factor + 
-                self.multiplier_b * penstock_dia_ft + self.additional_diameter
-            ) * self.multiplier_c
-
-class UpperTunnelCostFactor(BaseModel):
+class TunnelCostFactor(BaseModel):
     tunneling_condition: TunnelingCondition
     multiplier_a: float
     multiplier_b: float
     power_factor: float
     additional_cost: float
-
-    def get_unit_cost(self, adjusted_tunnel_dia_ft: PositiveFloat) -> NonNegativeFloat:
-        return (
-            self.multiplier_a * adjusted_tunnel_dia_ft ** self.power_factor + 
-            self.multiplier_b * adjusted_tunnel_dia_ft + 
-            self.additional_cost
-        )
 
 class PenstockCostFactor(BaseModel):
     multiplier_a: float

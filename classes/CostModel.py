@@ -43,16 +43,45 @@ class CostModel(PshFacility):
         """
         Update context needed for LCA calculations in components.
         """
+        self._set_component_context()
+        self._load_location_factor()
+        return super().model_post_init(__context)
+    
+    def get_results(self):
+        self._calculate_facility_costs()
+        print(self._raw_output)
+        # TODO: create table output
+        return
+    
+    def _set_component_context(self) -> None:
+        """
+        Set the Cost Model-specific context for child components.
+        """
+        # TODO can this be cleaned up/ more efficient?
         cost_model_context = CostModelContext(
             penstock_dia_ft=self.penstock_dia_ft,
             num_tunnels=self.num_tunnels,
+            tunneling_condition=self.tunneling_condition,
+            adjusted_tunnel_dia_ft=self.adjusted_tunnel_dia_ft,
+            mean_gross_head_ft=self.mean_gross_head_ft,
+            tailrace_length_ft=self.tailrace_length_ft,
+            # For headrace, use values from other fields
+            upper_tunnel_length_ft=self.tailrace_length_ft,
         )
         self.upper_reservoir.cost_model_context = cost_model_context
         self.lower_reservoir.cost_model_context = cost_model_context
-        self.load_location_factor()
-        return super().model_post_init(__context)
+        self.headrace.cost_model_context = cost_model_context
+        self.tailrace.cost_model_context = cost_model_context
+        # self.tailrace.lca_context = lca_context
+        # self.penstock.lca_context = lca_context
+        # self.generator.lca_context = lca_context
+        # self.surge_chamber.lca_context = lca_context
+        # self.transmission_network.lca_context = lca_context
+        # self.transformer.lca_context = lca_context
+        # self.turbine.lca_context = lca_context
+        return
     
-    def load_location_factor(self):
+    def _load_location_factor(self):
         """
         Load the location adjustment factors dataframe.
         """
@@ -78,6 +107,10 @@ class CostModel(PshFacility):
         # print(component_results)
         self._calculate_component_costs(self.upper_reservoir)
         self._calculate_component_costs(self.lower_reservoir)
+
+        # Water channels
+        self._calculate_component_costs(self.headrace)
+        self._calculate_component_costs(self.tailrace)
         return
     
     def _calculate_component_costs(self, component: CostModelComponent) -> None:

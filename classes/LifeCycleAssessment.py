@@ -58,6 +58,8 @@ SYSTEM_COPPER_CONSTANT_E = 0.0174875
 SYSTEM_ELEC_CONSTANT = 72900
 
 class LifeCycleAssessment(PshFacility):
+    # TODO: review where LCA powerhouse calculations go...
+
     # LCA-specific required fields.
     stored_elec_grid_mix: GridMix = Field(title="Stored Electricity Grid Mix", default=None, validate_default=True)
     round_trip_efficiency: RoundTripEfficiency = Field(title="Round Trip Efficiency", default=None, validate_default=True)
