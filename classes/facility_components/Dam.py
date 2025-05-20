@@ -3,7 +3,7 @@ PSH facility dam component with functions to compute LCA and cost model.
 """
 
 from enum import Enum
-from typing import List, Optional
+from typing import List
 from functools import cached_property
 from pydantic import (
     PositiveFloat,
@@ -12,7 +12,7 @@ from pydantic import (
 )
 from constants.psh_constants import DAM_VOLUME_CY_MULTIPLIER
 from psh_types.lca_types import LcaResult, LcaComponent
-from psh_types.cost_model_types import CostModelResult, CostModelComponent, CostModelContext
+from psh_types.cost_model_types import CostModelResult, CostModelComponent
 
 from constants.conversions import (
     FT_PER_M,

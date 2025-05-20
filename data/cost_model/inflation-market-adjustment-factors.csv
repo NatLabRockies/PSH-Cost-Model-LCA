@@ -11,9 +11,12 @@ tailrace_tunnels,2.41,1.6
 surface_penstocks,2.41,1.3
 pump_motors,1,1
 generators_turbines,1,1
-powerstation,2.41,1.7
+powerstation,2.41,1.3
+pump_turbine,2.41,1.7
+surge_chamber,1,1
 access_roads,2.41,1
 access_tunnels,2.41,1
 switchyard,2.41,1
 transmission_lines,2.41,1.3
 water_supply,1,1
+land,2.41,1

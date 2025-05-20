@@ -143,12 +143,27 @@ class CostModelResult(BaseModel):
 
 class CostModelContext(BaseModel):
     penstock_dia_ft: NonNegativeFloat = 0
+    penstock_length_ft: NonNegativeFloat = 0
+    penstock_gross_head_ft: NonNegativeFloat = 0
+    draft_tube_dia_ft: NonNegativeFloat = 0
+    draft_tube_length_ft: NonNegativeFloat = 0
+    draft_tube_gross_head_ft: NonNegativeFloat = 0
     num_tunnels: PositiveInt = 1
+    num_units: PositiveInt = 1
     tunneling_condition: TunnelingCondition = TunnelingCondition.average
-    upper_tunnel_length_ft: NonNegativeFloat
+    upper_tunnel_length_ft: NonNegativeFloat = 0
     adjusted_tunnel_dia_ft: NonNegativeFloat = 0
     mean_gross_head_ft: NonNegativeFloat = 0
     tailrace_length_ft: NonNegativeFloat = 0
+    powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
+    powerstation_location: PowerstationLocation = PowerstationLocation.underground
+    max_gen_power_mw: NonNegativeFloat = 0
+    max_gen_net_head_ft: NonNegativeFloat = 0
+    total_tunnel_cost: NonNegativeFloat = 0
+    substation_voltage_kv: NonNegativeFloat = 0
+    upper_res_hectares: NonNegativeFloat = 0
+    lower_res_hectares: NonNegativeFloat = 0
+    land_acre_cost: NonNegativeFloat = 0
 
 class CostModelComponent(BaseModel, abc.ABC):
     # Fields updated from PshFacility parent.
@@ -185,16 +200,6 @@ class PowerstationCostFactor(BaseModel):
     power_factor: float
     additional_cost: Union[float, None]
 
-    def get_unit_cost(self, max_gen_net_head_ft: PositiveFloat) -> NonNegativeFloat:
-        if self.location == PowerstationLocation.underground:
-            return self.multiplier_a * max_gen_net_head_ft ** self.power_factor
-        elif self.location == PowerstationLocation.surface:
-            return (
-                self.multiplier_a * (max_gen_net_head_ft ** self.power_factor) + 
-                self.multiplier_b * max_gen_net_head_ft + self.additional_cost
-            )
-        return 0
-
 class PumpTurbineCostFactor(BaseModel):
     location: PowerstationLocation
     mw_min: Union[float, None]
@@ -207,12 +212,6 @@ class PumpTurbineCostFactor(BaseModel):
     power_factor_a: float
     power_factor_b: float
     additional_cost: float
-
-    def get_unit_cost(self, mean_gross_head_ft: PositiveFloat) -> NonNegativeFloat:
-        return (
-            self.multiplier_a * self.multiplier_b ** self.power_factor_a * mean_gross_head_ft ** self.power_factor_b +
-            self.multiplier_c * mean_gross_head_ft + self.additional_cost
-        )
     
 class IntakeCostFactor(BaseModel):
     intake_type: IntakeType
@@ -229,12 +228,9 @@ class TunnelCostFactor(BaseModel):
     power_factor: float
     additional_cost: float
 
-class PenstockCostFactor(BaseModel):
+class WaterChannelSteelCostFactor(BaseModel):
     multiplier_a: float
     power_factor: float
-
-    def get_unit_cost(self, penstock_dia_ft: PositiveFloat) -> NonNegativeFloat:
-        return self.multiplier_a * penstock_dia_ft ** self.power_factor
     
 class SwitchyardCostFactor(BaseModel):
     multiplier_a: float

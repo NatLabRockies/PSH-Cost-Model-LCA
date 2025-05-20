@@ -31,7 +31,7 @@ from constants.gwp_material import (
 CONCRETE_CONSTANT = 0.6667
 STEEL_CONSTANT_HEAD_TAILRACE = 0.01
 
-class WaterChannel(LcaComponent, CostModelComponent, abc.ABC):
+class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: this will load for LCA as well... move to conditional.
     # Non-mutable, class vars
     cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('tunnel-unit-cost-factors')
@@ -41,7 +41,7 @@ class WaterChannel(LcaComponent, CostModelComponent, abc.ABC):
 
     @property
     @abc.abstractmethod
-    def get_water_channel_length_ft(self) -> NonNegativeFloat:
+    def get_total_water_channel_length_ft(self) -> NonNegativeFloat:
         """Defined in subclasses"""
 
     @property
@@ -72,7 +72,7 @@ class WaterChannel(LcaComponent, CostModelComponent, abc.ABC):
         return results
     
     def _get_matching_cost_factor(self, conveyance_length_mi) -> pd.DataFrame:
-        matched_factors = self.cost_factors_df[
+        matched_factors: pd.DataFrame = self.cost_factors_df[
             (self.cost_factors_df["tunneling_condition"] == self.cost_model_context.tunneling_condition.value) &
             (
                 pd.isna(self.cost_factors_df["conveyance_length_mi_min"]) | 
@@ -99,7 +99,7 @@ class WaterChannel(LcaComponent, CostModelComponent, abc.ABC):
         concrete_ft3 = math.pi * (
             math.pow(self.tunnel_radius_ft, 2) - 
             math.pow(self.tunnel_radius_ft - CONCRETE_CONSTANT, 2)
-        ) * self.get_water_channel_length_ft()
+        ) * self.get_total_water_channel_length_ft()
         return concrete_ft3 * M3_PER_FT3
     
     @computed_field
@@ -113,8 +113,8 @@ class WaterChannel(LcaComponent, CostModelComponent, abc.ABC):
             self._tunnel_cost_factor.additional_cost
         )
     
-class Headrace(WaterChannel):
-    def get_water_channel_length_ft(self) -> NonNegativeFloat:
+class Headrace(WaterChannelConcrete):
+    def get_total_water_channel_length_ft(self) -> NonNegativeFloat:
         return (self.lca_context.upper_tunnel_length_ft + self.lca_context.vertical_shaft_length_ft) * self.lca_context.num_tunnels
     
     def get_water_channel_type(self) -> str:
@@ -150,8 +150,8 @@ class Headrace(WaterChannel):
         # TODO: move 186.57 and 27.143 to usefully named constants
         return self.cost_model_context.adjusted_tunnel_dia_ft * 186.57 + 27.143
 
-class Tailrace(WaterChannel):
-    def get_water_channel_length_ft(self) -> NonNegativeFloat:
+class Tailrace(WaterChannelConcrete):
+    def get_total_water_channel_length_ft(self) -> NonNegativeFloat:
         return self.lca_context.tailrace_length_ft * self.lca_context.num_tunnels
     
     def get_water_channel_type(self) -> str:
@@ -161,6 +161,7 @@ class Tailrace(WaterChannel):
         """
         Function definition from abstract base class CostModelComponent
         """
+        # TODO: do draft tubes go here?
         conveyance_length_mi = self.cost_model_context.tailrace_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
         matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
         self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors.to_dict('records')[0])

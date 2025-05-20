@@ -32,7 +32,8 @@ from constants.conversions import (
     M_TO_CM,
     M2_PER_ACRE,
     KG_PER_KW,
-    KW_PER_MW
+    KW_PER_MW,
+    M2_PER_HECTARE
 )
 
 from constants.gwp_material import (
@@ -189,6 +190,11 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     """
     Private computed fields used by ghg_per_material() and get_component_costs()
     """
+    @computed_field
+    @cached_property
+    def surface_area_hectares(self) -> float:
+        return self.surface_area * M2_PER_HECTARE
+
     @computed_field
     @cached_property
     def _intake_outlet_unit_cost(self) -> float:

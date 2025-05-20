@@ -9,6 +9,7 @@ from pydantic import (
     computed_field,
 )
 from psh_types.lca_types import LcaResult, LcaComponent
+from psh_types.cost_model_types import CostModelComponent, CostModelResult
 from constants.conversions import (
     M3_PER_FT3,
     TONS_REINFORCE_STEEL_PER_M3,
@@ -25,7 +26,7 @@ CURVE_FIT_CONSTANT_B = 429.25
 CONCRETE_CONSTANT = 0.99
 STEEL_CONSTANT = 0.0254
 
-class SurgeChamber(LcaComponent):
+class SurgeChamber(LcaComponent, CostModelComponent):
     def get_material_gwp(self) -> List[LcaResult]:
         """
         Function definition from abstract base class LcaComponent
@@ -47,6 +48,18 @@ class SurgeChamber(LcaComponent):
         ))
         return results
     
+    def get_component_costs(self) -> List[CostModelResult]:
+        """
+        Function definition from abstract base class CostModelComponent
+        """
+        # TODO: where does 0.4 come from?
+        return [CostModelResult(
+            component_name="surge_chamber",
+            group_name="water_conductors",
+            quantity=0.4,
+            base_unit_cost=self.cost_model_context.total_tunnel_cost
+        )]
+
     @computed_field
     @cached_property
     def concrete_total_m3(self) -> NonNegativeFloat:

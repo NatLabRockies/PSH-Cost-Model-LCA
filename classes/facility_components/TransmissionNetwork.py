@@ -7,8 +7,12 @@ from pydantic import (
     NonNegativeFloat,
     computed_field,
 )
-from psh_types.lca_types import LcaResult, LcaComponent
-from psh_types.lca_types import LcaResult, EmissionsMultipliersPerEfficiency
+from psh_types.lca_types import (
+    LcaResult,
+    LcaComponent,
+    EmissionsMultipliersPerEfficiency
+)
+from psh_types.cost_model_types import CostModelComponent, CostModelResult
 from constants.conversions import (
     G_PER_KG,
     M_PER_KM,
@@ -27,7 +31,7 @@ CURVE_FIT_CONSTANT_B = 429.25
 CONCRETE_CONSTANT = 0.99
 STEEL_CONSTANT = 0.0254
 
-class TransmissionNetwork(LcaComponent):
+class TransmissionNetwork(LcaComponent, CostModelComponent):
     # Transmission network-specific properties
     emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()
 
@@ -55,6 +59,12 @@ class TransmissionNetwork(LcaComponent):
             lifecycle_phase='operations'
         ))
         return results
+    
+    def get_component_costs(self) -> List[CostModelResult]:
+        """
+        Function definition from abstract base class CostModelComponent
+        """
+        # TODO: get this calculation
     
     @computed_field
     @cached_property
