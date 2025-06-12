@@ -18,8 +18,8 @@ from psh_types.lca_types import (
     LcaTransportQuantities,
     LcaMaterialTransportMethods,
     TransportMethod,
-    GwpPerGrixMix,
-    EmissionsMultipliersPerEfficiency
+    EmissionsMultipliersPerEfficiency,
+    gwpPerGrixMix
 )
 from constants.lca_constants import (
     CONCRETE_ANCHORS_M3,
@@ -68,7 +68,6 @@ class LifeCycleAssessment(PshFacility):
 
     # Private variables.
     _emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()
-    _gwp_per_grid_mix: GwpPerGrixMix = GwpPerGrixMix()
     _transport_quantities: LcaTransportQuantities = LcaTransportQuantities()
     _material_transport_methods: LcaMaterialTransportMethods = LcaMaterialTransportMethods()
     _raw_output: LcaOutput = LcaOutput()
@@ -82,9 +81,9 @@ class LifeCycleAssessment(PshFacility):
 
     def get_results(self):
         self._get_ghg_for_materials()
-        print(self._raw_output)
+        # print(self._raw_output)
         # TODO: create table output
-        return
+        return self._raw_output.model_dump_json()
     
     def _set_component_context(self) -> None:
         """
@@ -205,6 +204,7 @@ class LifeCycleAssessment(PshFacility):
         ghg (PositiveFloat): CO2e GHG value
         result (LcaResult): includes material, component, and lifecyle phase values
         """
+        self._raw_output.total_ghg += ghg
         self._raw_output.materials[result.material] += ghg
         self._raw_output.components[result.component] += ghg
         self._raw_output.lifecycle_phases[result.lifecycle_phase] += ghg
@@ -253,8 +253,10 @@ class LifeCycleAssessment(PshFacility):
         ))
 
         # Stored electricity (annual)
-        electricity_stored_kwh_year = (self.annual_generation / self.round_trip_efficiency.value) * KWH_PER_GWH
-        gwp_per_kwh = self._gwp_per_grid_mix[self.stored_elec_grid_mix]
+        # TODO: find a better way to convert to float
+        round_trip_percent = float(self.round_trip_efficiency.value.strip('%')) * 0.01
+        electricity_stored_kwh_year = (self.annual_generation / round_trip_percent) * KWH_PER_GWH
+        gwp_per_kwh = gwpPerGrixMix[self.plant_lifetime][self.stored_elec_grid_mix]
         results.append(LcaResult(
             material_quantity= electricity_stored_kwh_year, 
             gwp_per_unit=(

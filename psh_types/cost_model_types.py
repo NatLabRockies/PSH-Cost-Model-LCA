@@ -47,20 +47,20 @@ def load_dataframe(name: str) -> pd.DataFrame:
     return dataframe
 
 class PowerstationGeology(Enum):
-    average = "average"
-    adverse = "adverse"
+    average = "Average"
+    adverse = "Adverse"
 
 class PowerstationLocation(Enum):
-    underground = "underground"
-    surface = "surface"
+    underground = "Underground"
+    surface = "Surface"
 
 class IntakeType(Enum):
-    horizontal = "horizontal"
-    vertical = "vertical"
+    horizontal = "Horizontal"
+    vertical = "Vertical"
 
 class TunnelingCondition(Enum):
-    average = "average"
-    poor = "poor"
+    average = "Average"
+    poor = "Poor"
 
 class UsLocation(Enum):
     alabama = "Alabama"

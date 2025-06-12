@@ -1,6 +1,7 @@
-import abc
+import abc, json
 from enum import Enum
 from typing import List, Dict, Optional
+from collections import defaultdict
 from pydantic import (
     RootModel,
     BaseModel,
@@ -26,18 +27,15 @@ from constants.gwp_material import (
 )
 
 class GridMix(Enum):
-    midcase_80_year = "midcase_80_year"
-    zero_by_35_80_year = "zero_by_35_80_year"
-    zero_by_50_80_year = "zero_by_50_80_year"
-    midcase_100_year = "midcase_100_year"
-    zero_by_35_100_year = "zero_by_35_100_year"
-    zero_by_50_100_year = "zero_by_50_100_year"
+    midcase = "Midcase"
+    zero_by_35 = "0 by 2035"
+    zero_by_50 = "0 by 2050"
 
 class RoundTripEfficiency(Enum):
-    seventy_percent = 0.7
-    seventy_five_percent = 0.75
-    eighty_percent = 0.8
-    eighty_five_percent = 0.85
+    seventy_percent = "70%"
+    seventy_five_percent = "75%"
+    eighty_percent = "80%"
+    eighty_five_percent = "85%"
 
 class PlantLifetime(Enum):
     eighty_years = 80
@@ -216,19 +214,11 @@ class EmissionsMultipliersPerEfficiency(RootModel):
 
     def __getitem__(self, item):
         return self.root[item]
-    
-class GwpPerGrixMix(RootModel):
-    root: Dict[GridMix, float] = {
-        GridMix.midcase_80_year: ELEC_MIDCASE_80_GWP_KWH,
-        GridMix.zero_by_35_80_year: ELEC_0BY35_80_GWP_KWH,
-        GridMix.zero_by_50_80_year: ELEC_0BY50_80_GWP_KWH,
-        GridMix.midcase_100_year: ELEC_MIDCASE_100_GWP_KWH,
-        GridMix.zero_by_35_100_year: ELEC_0BY35_100_GWP_KWH,
-        GridMix.zero_by_50_100_year: ELEC_0BY50_100_GWP_KWH
-    }
 
-    def __iter__(self):
-        return iter(self.root)
-
-    def __getitem__(self, item):
-        return self.root[item]
+gwpPerGrixMix = defaultdict(dict)
+gwpPerGrixMix[PlantLifetime.eighty_years][GridMix.midcase] = ELEC_MIDCASE_80_GWP_KWH
+gwpPerGrixMix[PlantLifetime.eighty_years][GridMix.zero_by_35] = ELEC_0BY35_80_GWP_KWH
+gwpPerGrixMix[PlantLifetime.eighty_years][GridMix.zero_by_50] = ELEC_0BY50_80_GWP_KWH
+gwpPerGrixMix[PlantLifetime.one_hundred_years][GridMix.midcase] = ELEC_MIDCASE_100_GWP_KWH
+gwpPerGrixMix[PlantLifetime.one_hundred_years][GridMix.zero_by_35] = ELEC_0BY35_100_GWP_KWH
+gwpPerGrixMix[PlantLifetime.one_hundred_years][GridMix.zero_by_50] = ELEC_0BY50_100_GWP_KWH

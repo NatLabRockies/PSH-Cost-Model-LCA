@@ -103,8 +103,10 @@ class Turbine(LcaComponent):
     @computed_field
     @cached_property
     def lubricating_oil_kg_year(self) -> NonNegativeFloat:
+        round_trip_percent = float(self.lca_context.round_trip_efficiency.value.strip('%')) * 0.01
         return (
             TURBINE_OIL_CONSTANT * 
-            (self.lca_context.annual_generation / self.lca_context.round_trip_efficiency.value) / 
+            # (self.lca_context.annual_generation / self.lca_context.round_trip_efficiency.value) / 
+            (self.lca_context.annual_generation / round_trip_percent) / 
             G_PER_KG
         )

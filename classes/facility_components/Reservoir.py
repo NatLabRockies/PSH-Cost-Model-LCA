@@ -6,6 +6,7 @@ import pandas as pd
 from enum import Enum
 from functools import cached_property
 from typing import Optional, ClassVar, Dict, List, Union
+from collections import defaultdict
 from pydantic import (
     PositiveFloat,
     Field,
@@ -19,10 +20,12 @@ from psh_types.lca_types import (
     LcaResult,
     LcaComponent,
     GridMix, 
+    PlantLifetime,
     EmissionsMultipliersPerEfficiency
 )
 from psh_types.cost_model_types import (
     load_dataframe,
+    IntakeType,
     CostModelResult,
     CostModelComponent,
     IntakeCostFactor
@@ -70,6 +73,14 @@ GEOMEMBRANE_LINER_THICKNESS = 0.0381
 LINER_MULTIPLIER_A = 2
 LINER_MULTIPLIER_B = (1/3)
 
+annualFillGwpPerGridMix = defaultdict(defaultdict)
+annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.midcase] = WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3
+annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.zero_by_35] = WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3
+annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.zero_by_50] = WATER_ANNUAL_MAKEUP_0BY50_80_GWP_M3
+annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.midcase] = WATER_ANNUAL_MAKEUP_MIDCASE_100_GWP_M3
+annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_35] = WATER_ANNUAL_MAKEUP_0BY35_100_GWP_M3
+annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_50] = WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3
+
 class LinerMaterial(Enum):
     unlined = "unlined"
     asphalt = "asphalt"
@@ -95,14 +106,6 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
 
     # Dictionary of mapped GWP for various inputs.
     emissions_multiplier_per_efficiency: ClassVar[EmissionsMultipliersPerEfficiency] = EmissionsMultipliersPerEfficiency()
-    annual_fill_gwp_per_grid_mix: ClassVar[Dict[LinerMaterial, float]] = {
-        GridMix.midcase_80_year: WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3,
-        GridMix.zero_by_35_80_year: WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3,
-        GridMix.zero_by_50_80_year: WATER_ANNUAL_MAKEUP_0BY50_80_GWP_M3,
-        GridMix.midcase_100_year: WATER_ANNUAL_MAKEUP_MIDCASE_100_GWP_M3,
-        GridMix.zero_by_35_100_year: WATER_ANNUAL_MAKEUP_0BY35_100_GWP_M3,
-        GridMix.zero_by_50_100_year: WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3
-    }
     gwp_per_liner_material: ClassVar[Dict[LinerMaterial, float]] = {
         LinerMaterial.asphalt: RESERVOIR_LINER_ASPHALT_GWP_KG,
         LinerMaterial.clay: RESERVOIR_LINER_CLAY_GWP_KG,
@@ -138,7 +141,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
 
         results.append(LcaResult(
             material_quantity=(self._water_annual_refill_m3_year * self.lca_context.plant_lifetime.value), 
-            gwp_per_unit=self.annual_fill_gwp_per_grid_mix[self.lca_context.stored_elec_grid_mix], 
+            gwp_per_unit=annualFillGwpPerGridMix[self.lca_context.plant_lifetime][self.lca_context.stored_elec_grid_mix], 
             material='water_annual_refill', 
             component='system', 
             lifecycle_phase='operations'
@@ -286,10 +289,10 @@ class UpperReservoir(Reservoir):
     
     def get_intake_outlet_costs(self) -> CostModelResult:
         matched_factors = self.cost_factors_df[
-            (self.cost_factors_df["intake_type"] == "vertical")
+            (self.cost_factors_df["intake_type"] == IntakeType.vertical.value)
         ]
         if matched_factors.empty:
-            raise Exception(f"Could find intake cost factor for 'vertical'")
+            raise Exception(f"Could find intake cost factor for '{IntakeType.vertical.value}'")
 
         self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
         return CostModelResult(
@@ -305,10 +308,10 @@ class LowerReservoir(Reservoir):
     
     def get_intake_outlet_costs(self) -> CostModelResult:
         matched_factors = self.cost_factors_df[
-            (self.cost_factors_df["intake_type"] == "horizontal")
+            (self.cost_factors_df["intake_type"] == IntakeType.horizontal.value)
         ]
         if matched_factors.empty:
-            raise Exception(f"Could find intake cost factor for 'horizontal'")
+            raise Exception(f"Could find intake cost factor for '{IntakeType.horizontal.value}'")
 
         self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
         return CostModelResult(

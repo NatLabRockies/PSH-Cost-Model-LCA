@@ -68,9 +68,9 @@ class CostModel(PshFacility):
     
     def get_results(self):
         self._calculate_facility_costs()
-        print(self._raw_output)
+        # print(self._raw_output)
         # TODO: create table output
-        return
+        return self._raw_output.model_dump_json()
     
     def _set_component_context(self) -> None:
         """
@@ -266,8 +266,3 @@ class CostModel(PshFacility):
         )
         self._add_to_total_cost(overhead_profit_result.total_component_cost)
         self._raw_output.component_costs.append(overhead_profit_result)
-
-    def get_results(self):
-        self._calculate_facility_costs()
-        print(self._raw_output)
-        return

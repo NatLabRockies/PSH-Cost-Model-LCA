@@ -118,20 +118,21 @@ def main():
         # psh_facility.calculate_facility_sizes()
         # project_inputs['facility'] = psh_facility
         # print(project_inputs)
+        # return
         results = {}
 
         # lca = LifeCycleAssessment.model_validate(project_inputs, context={})
         # lca.get_results()
-        cost_model = CostModel.model_validate(project_inputs, context={})
-        cost_model.get_results()
+        # cost_model = CostModel.model_validate(project_inputs, context={})
+        # cost_model.get_results()
 
-        if ModelType.lca in project_inputs.model_types:
+        if ModelType.lca.value in project_inputs['model_types']:
             lca = LifeCycleAssessment.model_validate(project_inputs, context={})
-            results[ModelType.lca] = lca.get_results()
+            results[ModelType.lca.value] = lca.get_results()
 
-        if ModelType.cost_model in project_inputs.model_types:
+        if ModelType.cost_model.value in project_inputs['model_types']:
             cost_model = CostModel.model_validate(project_inputs, context={})
-            results[ModelType.cost_model] = cost_model.get_results()
+            results[ModelType.cost_model.value] = cost_model.get_results()
 
         printOutput(results)
         # if ModelType.lca in psh_facility.model_types:
@@ -144,8 +145,8 @@ def main():
         # print(psh_facility)
         # print(json.dumps(psh_facility.model_json_schema(), indent=2))
     except ValidationError as e:
-        # print(e.errors())
-        printOutput(e.errors())
+        print(e.errors())
+        # printOutput(e.errors())
 
 if __name__ == '__main__':
     main()

@@ -19,8 +19,8 @@ from constants.psh_constants import DAM_VOLUME_CY_MULTIPLIER
 # from classes.Dam import Dam
 
 class ModelType(Enum):
-    lca = "lca"
-    cost_model = "cost_model"
+    lca = "Life Cycle Assessment"
+    cost_model = "Cost Model"
 
 # class GridMix(Enum):
 #     midcase_80_year = "midcase_80_year"
