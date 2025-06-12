@@ -64,7 +64,7 @@ class Turbine(LcaComponent):
             material_quantity=self.lubricating_oil_kg_year, 
             gwp_per_unit=(
                 LUBRICATING_OIL_GWP_KG * 
-                self.lca_context.plant_lifetime.value * 
+                float(self.lca_context.plant_lifetime.value) * 
                 self.emissions_multiplier_per_efficiency[self.lca_context.round_trip_efficiency]
             ), 
             material='lubricating_oil', 

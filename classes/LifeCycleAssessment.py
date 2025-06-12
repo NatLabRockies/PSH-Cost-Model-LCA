@@ -194,7 +194,8 @@ class LifeCycleAssessment(PshFacility):
         Return:
         float: value of GHG calculation
         """
-        return total_gwp / (self.annual_generation * self.plant_lifetime.value) * GWP_G_KWH_MULTIPLIER
+        # TODO: avoid using float() here
+        return total_gwp / (self.annual_generation * float(self.plant_lifetime.value)) * GWP_G_KWH_MULTIPLIER
     
     def _add_ghg_to_totals(self, ghg: PositiveFloat, result: LcaResult) -> None:
         """
@@ -261,7 +262,7 @@ class LifeCycleAssessment(PshFacility):
             material_quantity= electricity_stored_kwh_year, 
             gwp_per_unit=(
                 gwp_per_kwh * 
-                self.plant_lifetime.value * 
+                float(self.plant_lifetime.value) * 
                 self._emissions_multiplier_per_efficiency[self.round_trip_efficiency]
             ), 
             material='stored_electricity', 

@@ -38,8 +38,8 @@ class RoundTripEfficiency(Enum):
     eighty_five_percent = "85%"
 
 class PlantLifetime(Enum):
-    eighty_years = 80
-    one_hundred_years = 100
+    eighty_years = "80"
+    one_hundred_years = "100"
 
 class TransportMethod(Enum):
     truck = "truck"

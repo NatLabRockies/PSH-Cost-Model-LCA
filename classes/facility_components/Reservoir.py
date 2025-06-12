@@ -140,7 +140,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         ))
 
         results.append(LcaResult(
-            material_quantity=(self._water_annual_refill_m3_year * self.lca_context.plant_lifetime.value), 
+            material_quantity=(self._water_annual_refill_m3_year * float(self.lca_context.plant_lifetime.value)), 
             gwp_per_unit=annualFillGwpPerGridMix[self.lca_context.plant_lifetime][self.lca_context.stored_elec_grid_mix], 
             material='water_annual_refill', 
             component='system', 

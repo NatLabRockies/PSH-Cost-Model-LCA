@@ -44,7 +44,7 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
             material_quantity=self.sulfur_hexafluoride_kg, 
             gwp_per_unit=(
                 SULFUR_HEXAFLUORIDE_GWP_KG * 
-                self.lca_context.plant_lifetime.value * 
+                float(self.lca_context.plant_lifetime.value) * 
                 self.emissions_multiplier_per_efficiency[self.lca_context.round_trip_efficiency]
             ), 
             material='sulfur_hexafluoride', 

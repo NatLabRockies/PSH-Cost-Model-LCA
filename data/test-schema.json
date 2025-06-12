@@ -25,6 +25,6 @@
     "horizontal_distance": 3817.0040209547187,
     "stored_elec_grid_mix": "Midcase",
     "round_trip_efficiency": "80%",
-    "plant_lifetime": 80,
+    "plant_lifetime": "80",
     "transmission_line_length": 500
 }
