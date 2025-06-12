@@ -161,7 +161,6 @@ class Tailrace(WaterChannelConcrete):
         """
         Function definition from abstract base class CostModelComponent
         """
-        # TODO: do draft tubes go here?
         conveyance_length_mi = self.cost_model_context.tailrace_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
         matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
         self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors.to_dict('records')[0])

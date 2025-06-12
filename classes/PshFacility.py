@@ -156,6 +156,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def max_gen_discharge_cfs(self) -> NonNegativeFloat:
+        # TODO: what is 0.5 here?
         return (self.max_gross_head_ft / self.mean_gross_head_ft) ** 0.5 * self.mean_gen_discharge_cfs
 
     @computed_field
