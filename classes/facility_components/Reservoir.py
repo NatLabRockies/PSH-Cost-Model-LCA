@@ -82,11 +82,11 @@ annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_35] = W
 annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_50] = WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3
 
 class LinerMaterial(Enum):
-    unlined = "unlined"
-    asphalt = "asphalt"
-    geomembrane = "geomembrane"
-    clay = "clay"
-    concrete = "concrete"
+    unlined = "Unlined"
+    asphalt = "Asphalt"
+    geomembrane = "Geomembrane"
+    clay = "Clay"
+    concrete = "Concrete"
 
 class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: review liner density and multiplier. What about unlined?
@@ -150,7 +150,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         results.append(LcaResult(
             material_quantity=self._emissions_kg_year, 
             gwp_per_unit=(
-                self.lca_context.plant_lifetime.value * 
+                float(self.lca_context.plant_lifetime.value) * 
                 self.emissions_multiplier_per_efficiency[self.lca_context.round_trip_efficiency]
             ), 
             material='greenhouse_gas_emissions', 

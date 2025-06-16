@@ -3,23 +3,23 @@
     "upper_reservoir": {
         "volume": 23795098.128,
         "surface_area": 772949.6,
-        "liner_material": "unlined",
+        "liner_material": "Unlined",
         "elevation": 967,
         "dam": {
             "height": 36.576,
             "length": 396.24,
-            "material": "earthen"
+            "material": "Earthen"
         }
     },
     "lower_reservoir": {
         "volume": 24126904.742,
         "surface_area": 659637.6,
-        "liner_material": "asphalt",
+        "liner_material": "Asphalt",
         "elevation": 617,
         "dam": {
             "height": 18.288,
             "length": 335.28,
-            "material": "earthen with concrete face"
+            "material": "Earthen with concrete face"
         }
     },
     "horizontal_distance": 3817.0040209547187,

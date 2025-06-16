@@ -1,0 +1,48 @@
+{
+    "name": "My Facility",
+    "model_types": [
+        "Life Cycle Assessment",
+        "Cost Model"
+    ],
+    "upper_reservoir": {
+        "volume": "23795098.128",
+        "surface_area": "772949.6",
+        "elevation": "967",
+        "liner_material": "Unlined",
+        "intake_type": "Vertical",
+        "dam": {
+            "height": 20,
+            "length": 100,
+            "material": "Earthen"
+        }
+    },
+    "lower_reservoir": {
+        "intake_type": "Horizontal",
+        "volume": "50000000",
+        "surface_area": 5000000,
+        "elevation": "600",
+        "liner_material": "Unlined",
+        "dam": {
+            "height": 20,
+            "length": 100,
+            "material": "Earthen"
+        }
+    },
+    "horizontal_distance": 1000,
+    "round_trip_efficiency": "85%",
+    "stored_elec_grid_mix": "Midcase",
+    "plant_lifetime": "80",
+    "transmission_line_length": 1000,
+    "location": "United States",
+    "powerstation_geology": "Average",
+    "powerstation_location": "Surface",
+    "tunneling_condition": "Average",
+    "land_acre_cost": 3500,
+    "moab_demoab": 5,
+    "sales_tax": 6,
+    "contingency": 33,
+    "epc_cost": 28,
+    "developer_cost": 3,
+    "overhead_profit": 7,
+    "id": "d3cf34b8-792b-414d-8cc2-f010b7f7caf9"
+}

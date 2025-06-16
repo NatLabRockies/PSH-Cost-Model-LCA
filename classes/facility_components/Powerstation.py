@@ -74,7 +74,7 @@ class Powerstation(CostModelComponent):
         ]
         if matched_factors.empty:
             raise Exception(f"Could find intake cost factor for 'vertical'")
-        return cost_factors_df
+        return matched_factors
     
     def _get_pump_turbine_cost_factor_df(self) -> pd.DataFrame:
         cost_factors_df: pd.DataFrame = load_dataframe('pump-turbine-unit-cost-factors')
@@ -100,7 +100,7 @@ class Powerstation(CostModelComponent):
         ]
         if matched_factors.empty:
             raise Exception(f"Could find intake cost factor for 'vertical'")
-        return cost_factors_df
+        return matched_factors
     
     @computed_field
     @cached_property

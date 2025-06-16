@@ -52,11 +52,11 @@ DAM_COST_MULTIPLIER_B = 1000000
 DAM_COST_MULTIPLIER_C = 0.049591
 
 class DamMaterial(Enum):
-    rockfill = "rockfill"
-    earthen = "earthen"
-    earthen_with_concrete_face = "earthen with concrete face"
-    rockfill_with_concrete_face = "rockfill with concrete face"
-    roller_compacted_concrete = "roller-compacted concrete"
+    rockfill = "Rockfill"
+    earthen = "Earthen"
+    earthen_with_concrete_face = "Earthen with concrete face"
+    rockfill_with_concrete_face = "Rockfill with concrete face"
+    roller_compacted_concrete = "Roller-compacted concrete"
 
 class Dam(LcaComponent, CostModelComponent):
     height: PositiveFloat
