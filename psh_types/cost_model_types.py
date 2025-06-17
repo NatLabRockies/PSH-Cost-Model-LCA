@@ -174,9 +174,50 @@ class CostModelComponent(BaseModel, abc.ABC):
     def get_component_costs(self) -> List[CostModelResult]:
         """Get a list of results of component costs"""
 
+class ResDamWaterwayOutput(BaseModel):
+    upper_dam_spillway: NonNegativeFloat = 0
+    upper_intake_outlet_vertical: NonNegativeFloat = 0
+    lower_dam_spillway: NonNegativeFloat = 0
+    lower_intake_outlet_horizontal: NonNegativeFloat = 0
+
+class WaterConductorsOutput(BaseModel):
+    vertical_shafts: NonNegativeFloat = 0
+    high_low_pressure_tunnels: NonNegativeFloat = 0
+    tailrace_tunnels: NonNegativeFloat = 0
+    penstock_tunnels: NonNegativeFloat = 0
+    draft_tube_tunnels: NonNegativeFloat = 0
+
+class PowerplantOutput(BaseModel):
+    powerstation: NonNegativeFloat = 0
+    pump_turbine: NonNegativeFloat = 0
+
+class AccessOutput(BaseModel):
+    access_tunnels: NonNegativeFloat = 0
+
+class SwitchyardOutput(BaseModel):
+    switchyard: NonNegativeFloat = 0
+
+class LandOutput(BaseModel):
+    land: NonNegativeFloat = 0
+
+class IndirectCostOutput(BaseModel):
+    moab_demoab: NonNegativeFloat = 0
+    sales_tax: NonNegativeFloat = 0
+    contingency: NonNegativeFloat = 0
+    epc_cost: NonNegativeFloat = 0
+    developer_cost: NonNegativeFloat = 0
+    overhead_profit: NonNegativeFloat = 0
+
 class CostModelOutput(BaseModel):
     total_cost: NonNegativeFloat = 0.0
     component_costs: List[CostModelResult] = []
+    reservoirs_dams_waterways: ResDamWaterwayOutput = ResDamWaterwayOutput()
+    water_conductors: WaterConductorsOutput = WaterConductorsOutput()
+    powerplant_structure: PowerplantOutput = PowerplantOutput()
+    roads_railways_bridges_access: AccessOutput = AccessOutput()
+    switchyard: SwitchyardOutput = SwitchyardOutput()
+    land: LandOutput = LandOutput()
+    indirect_costs: IndirectCostOutput = IndirectCostOutput()
 
 class LocationFactor(BaseModel):
     state: UsLocation
