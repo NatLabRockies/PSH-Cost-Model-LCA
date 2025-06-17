@@ -111,7 +111,7 @@ class LcaLifecyclePhases(BaseModel):
         setattr(self, item, value)
 
 class LcaOutput(BaseModel):
-    total_ghg: NonNegativeFloat = 0.0
+    total: NonNegativeFloat = 0.0
     components: LcaComponents = LcaComponents()
     materials: LcaMaterials = LcaMaterials()
     lifecycle_phases: LcaLifecyclePhases = LcaLifecyclePhases()

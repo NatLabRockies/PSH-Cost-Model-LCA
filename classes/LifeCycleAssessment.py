@@ -205,7 +205,7 @@ class LifeCycleAssessment(PshFacility):
         ghg (PositiveFloat): CO2e GHG value
         result (LcaResult): includes material, component, and lifecyle phase values
         """
-        self._raw_output.total_ghg += ghg
+        self._raw_output.total += ghg
         self._raw_output.materials[result.material] += ghg
         self._raw_output.components[result.component] += ghg
         self._raw_output.lifecycle_phases[result.lifecycle_phase] += ghg

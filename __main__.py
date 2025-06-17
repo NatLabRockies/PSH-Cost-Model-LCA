@@ -128,11 +128,11 @@ def main():
 
         if ModelType.lca.value in project_inputs['model_types']:
             lca = LifeCycleAssessment.model_validate(project_inputs, context={})
-            results[ModelType.lca.value] = lca.get_results()
+            results[ModelType.lca.value] = json.loads(lca.get_results())
 
         if ModelType.cost_model.value in project_inputs['model_types']:
             cost_model = CostModel.model_validate(project_inputs, context={})
-            results[ModelType.cost_model.value] = cost_model.get_results()
+            results[ModelType.cost_model.value] = json.loads(cost_model.get_results())
 
         printOutput(results)
         # if ModelType.lca in psh_facility.model_types:
