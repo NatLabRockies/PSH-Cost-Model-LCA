@@ -178,11 +178,12 @@ class CostModel(PshFacility):
 
             # Add to results.
             self._raw_output.component_costs.append(result)
+            self._add_component_cost_to_output(result)
             self._add_to_total_cost(result.total_component_cost)
         return
     
     def _add_to_total_cost(self, cost: NonNegativeFloat) -> None:
-        self._raw_output.total_cost = self._raw_output.total_cost + cost
+        self._raw_output.total = self._raw_output.total + cost
     
     def _get_total_costs_for_group(self, group_name: str) -> NonNegativeFloat:
         total_costs = 0
@@ -191,9 +192,21 @@ class CostModel(PshFacility):
                 total_costs = total_costs + component.total_component_cost
         return total_costs
     
+    def _add_component_cost_to_output(self, result: CostModelResult) -> None:
+        if self._raw_output[result.group_name] != None:
+            if self._raw_output[result.group_name][result.component_name] != None:
+                self._raw_output[result.group_name][result.component_name] = (
+                    self._raw_output[result.group_name][result.component_name] + 
+                    result.total_component_cost
+                )
+            else:
+                print(f"Cannot find output for {result.component_name}") 
+        else:
+            print(f"Cannot find output for {result.group_name}")
+    
     def _calculate_indirect_costs(self) -> None:
         # Calculate each indirect cost and add to total.
-        initial_total = self._raw_output.total_cost
+        initial_total = self._raw_output.total
 
         moab_demoab_result = CostModelResult(
             component_name="moab_demoab",
@@ -204,6 +217,7 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(moab_demoab_result)
         self._add_to_total_cost(moab_demoab_result.total_component_cost)
         self._raw_output.component_costs.append(moab_demoab_result)
 
@@ -216,6 +230,7 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(sales_tax_result)
         self._add_to_total_cost(sales_tax_result.total_component_cost)
         self._raw_output.component_costs.append(sales_tax_result)
 
@@ -228,6 +243,7 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(contingency_result)
         self._add_to_total_cost(contingency_result.total_component_cost)
         self._raw_output.component_costs.append(contingency_result)
 
@@ -240,6 +256,7 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(epc_cost_result)
         self._add_to_total_cost(epc_cost_result.total_component_cost)
         self._raw_output.component_costs.append(epc_cost_result)
 
@@ -252,6 +269,7 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(developer_cost_result)
         self._add_to_total_cost(developer_cost_result.total_component_cost)
         self._raw_output.component_costs.append(developer_cost_result)
 
@@ -264,5 +282,6 @@ class CostModel(PshFacility):
             inflation_factor=1,
             market_adjustment_factor=1
         )
+        self._add_component_cost_to_output(overhead_profit_result)
         self._add_to_total_cost(overhead_profit_result.total_component_cost)
         self._raw_output.component_costs.append(overhead_profit_result)

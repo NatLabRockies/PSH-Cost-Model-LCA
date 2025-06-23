@@ -174,11 +174,26 @@ class CostModelComponent(BaseModel, abc.ABC):
     def get_component_costs(self) -> List[CostModelResult]:
         """Get a list of results of component costs"""
 
+class BaseComponentOutput(BaseModel):
+    total: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class ResDamWaterwayOutput(BaseModel):
     upper_dam_spillway: NonNegativeFloat = 0
     upper_intake_outlet_vertical: NonNegativeFloat = 0
     lower_dam_spillway: NonNegativeFloat = 0
     lower_intake_outlet_horizontal: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
 
 class WaterConductorsOutput(BaseModel):
     vertical_shafts: NonNegativeFloat = 0
@@ -187,18 +202,48 @@ class WaterConductorsOutput(BaseModel):
     penstock_tunnels: NonNegativeFloat = 0
     draft_tube_tunnels: NonNegativeFloat = 0
 
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class PowerplantOutput(BaseModel):
     powerstation: NonNegativeFloat = 0
     pump_turbine: NonNegativeFloat = 0
 
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class AccessOutput(BaseModel):
     access_tunnels: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
 
 class SwitchyardOutput(BaseModel):
     switchyard: NonNegativeFloat = 0
 
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class LandOutput(BaseModel):
     land: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
 
 class IndirectCostOutput(BaseModel):
     moab_demoab: NonNegativeFloat = 0
@@ -208,8 +253,14 @@ class IndirectCostOutput(BaseModel):
     developer_cost: NonNegativeFloat = 0
     overhead_profit: NonNegativeFloat = 0
 
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class CostModelOutput(BaseModel):
-    total_cost: NonNegativeFloat = 0.0
+    total: NonNegativeFloat = 0.0
     component_costs: List[CostModelResult] = []
     reservoirs_dams_waterways: ResDamWaterwayOutput = ResDamWaterwayOutput()
     water_conductors: WaterConductorsOutput = WaterConductorsOutput()
@@ -218,6 +269,12 @@ class CostModelOutput(BaseModel):
     switchyard: SwitchyardOutput = SwitchyardOutput()
     land: LandOutput = LandOutput()
     indirect_costs: IndirectCostOutput = IndirectCostOutput()
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
 
 class LocationFactor(BaseModel):
     state: UsLocation
