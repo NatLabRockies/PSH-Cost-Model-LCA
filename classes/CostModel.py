@@ -2,7 +2,6 @@
 Class for running the cost model for a pump storage hydropower facility.
 """
 
-import pandas as pd
 from typing import List, Union
 from pydantic import (
     PositiveFloat,
@@ -15,7 +14,8 @@ from classes.facility_components.TransportationAccess import TransportationAcces
 from classes.facility_components.Switchyard import Switchyard
 from classes.facility_components.Land import Land
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     UsLocation,
     CostModelComponent,
     LocationFactor,
@@ -55,7 +55,7 @@ class CostModel(PshFacility):
 
     # Private properties.
     _location_factor: Union[LocationFactor, None] = None
-    _inflation_market_df: pd.DataFrame = load_dataframe('inflation-market-adjustment-factors')
+    _inflation_market_data: CsvQuery = CsvQuery('inflation-market-adjustment-factors')
     _raw_output: CostModelOutput = CostModelOutput()
 
     def model_post_init(self, __context):
@@ -115,18 +115,17 @@ class CostModel(PshFacility):
     
     def _load_location_factor(self):
         """
-        Load the location adjustment factors dataframe.
+        Load the location adjustment factors data.
         """
-        dataframe = load_dataframe('location-adjustment-factors')
+        cost_factors_data = CsvQuery('location-adjustment-factors')
 
-        matched_factors = dataframe[
-            (dataframe["state"] == self.location.value)
-        ]
-
-        if matched_factors.empty:
+        matched_factors = cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='state', operand='==', compare_value=self.location.value),
+        ])
+        if matched_factors == None:
             raise Exception(f"Could not find location adjustment factor for {self.location.value}")
 
-        self._location_factor = LocationFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._location_factor = LocationFactor.model_validate(matched_factors)
         return
 
     def _calculate_facility_costs(self) -> None:
@@ -163,14 +162,25 @@ class CostModel(PshFacility):
     def _calculate_component_costs(self, component: CostModelComponent) -> None:
         component_results: List[CostModelResult] = component.get_component_costs()
         for result in component_results:
-            matched_factors = self._inflation_market_df[
-                (self._inflation_market_df["component_name"] == result.component_name)
-            ]
+            matched_factors = self._inflation_market_data.fetch_matching_data([
+                QueryItem(column_name='component_name', operand='==', compare_value=result.component_name)
+            ])
+            # print(f'new inflation {result.component_name}')
+            # print(matched_factors)
 
-            if matched_factors.empty:
+            # matched_factors = self._inflation_market_df[
+            #     (self._inflation_market_df["component_name"] == result.component_name)
+            # ]
+
+            # if matched_factors.empty:
+            #     raise Exception(f"Could not find inflation/market adjustment factor for {result.component_name}")
+            if matched_factors == None:
                 raise Exception(f"Could not find inflation/market adjustment factor for {result.component_name}")
             
-            cost_factors = CostFactor(**matched_factors.to_dict('records')[0])
+            # print(f'orig inflation {result.component_name}')
+            # print(matched_factors.to_dict('records')[0])
+            # cost_factors = CostFactor(**matched_factors.to_dict('records')[0])
+            cost_factors = CostFactor(**matched_factors)
             # TODO: do we use equipment cost from location factor?
             result.location_factor = self._location_factor.material_cost / 100
             result.inflation_factor = cost_factors.inflation_factor

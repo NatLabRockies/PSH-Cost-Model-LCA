@@ -2,7 +2,6 @@
 PSH facility reservoir component with functions to compute LCA and cost model.
 """
 import math, abc
-import pandas as pd
 from enum import Enum
 from functools import cached_property
 from typing import Optional, ClassVar, Dict, List, Union
@@ -24,7 +23,8 @@ from psh_types.lca_types import (
     EmissionsMultipliersPerEfficiency
 )
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     IntakeType,
     CostModelResult,
     CostModelComponent,
@@ -102,7 +102,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     _intake_cost_factor: Union[IntakeCostFactor, None] = None
 
     # Non-mutable, class vars
-    cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('intake-unit-cost-factors')
+    cost_factors_data: ClassVar[CsvQuery] = CsvQuery('intake-unit-cost-factors')
 
     # Dictionary of mapped GWP for various inputs.
     emissions_multiplier_per_efficiency: ClassVar[EmissionsMultipliersPerEfficiency] = EmissionsMultipliersPerEfficiency()
@@ -288,13 +288,13 @@ class UpperReservoir(Reservoir):
         return self.dam.get_component_costs("upper")
     
     def get_intake_outlet_costs(self) -> CostModelResult:
-        matched_factors = self.cost_factors_df[
-            (self.cost_factors_df["intake_type"] == IntakeType.vertical.value)
-        ]
-        if matched_factors.empty:
+        matched_factors = self.cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='intake_type', operand='==', compare_value=IntakeType.vertical.value)
+        ])
+        if matched_factors == None:
             raise Exception(f"Could find intake cost factor for '{IntakeType.vertical.value}'")
 
-        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors)
         return CostModelResult(
             component_name="upper_intake_outlet_vertical",
             group_name="reservoirs_dams_waterways",
@@ -307,13 +307,13 @@ class LowerReservoir(Reservoir):
         return self.dam.get_component_costs("lower")
     
     def get_intake_outlet_costs(self) -> CostModelResult:
-        matched_factors = self.cost_factors_df[
-            (self.cost_factors_df["intake_type"] == IntakeType.horizontal.value)
-        ]
-        if matched_factors.empty:
+        matched_factors = self.cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='intake_type', operand='==', compare_value=IntakeType.horizontal.value)
+        ])
+        if matched_factors == None:
             raise Exception(f"Could find intake cost factor for '{IntakeType.horizontal.value}'")
-
-        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        
+        self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors)
         return CostModelResult(
             component_name="lower_intake_outlet_horizontal",
             group_name="reservoirs_dams_waterways",

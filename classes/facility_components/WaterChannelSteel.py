@@ -1,7 +1,7 @@
 """
 PSH facility penstock component
 """
-import math, pandas as pd
+import math
 from typing import List, Union, ClassVar
 from functools import cached_property
 from pydantic import (
@@ -10,7 +10,8 @@ from pydantic import (
 )
 from psh_types.lca_types import LcaResult, LcaComponent
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     CostModelResult,
     CostModelComponent,
     WaterChannelSteelCostFactor
@@ -30,24 +31,19 @@ class WaterChannelSteel(CostModelComponent):
     Base class for penstocks and draft tubes (steel tubes)
     """
     # Non-mutable, class vars
-    cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('water-channel-steel-unit-cost-factors')
+    cost_factors_data: ClassVar[CsvQuery] = CsvQuery('water-channel-steel-unit-cost-factors')
 
     # Private variables.
     _cost_factor: Union[WaterChannelSteelCostFactor, None] = None
     _tunnel_diameter_ft: NonNegativeFloat = 0
 
-    def _get_matching_cost_factor(self, max_gross_head_ft) -> pd.DataFrame:
-        matched_factors: pd.DataFrame = self.cost_factors_df[
-            (
-                pd.isna(self.cost_factors_df["max_gross_head_ft_min"]) | 
-                (max_gross_head_ft > self.cost_factors_df["max_gross_head_ft_min"])
-            ) & 
-            (
-                pd.isna(self.cost_factors_df["max_gross_head_ft_max"]) | 
-                (max_gross_head_ft <= self.cost_factors_df["max_gross_head_ft_max"])
-            )
-        ]
-        if matched_factors.empty:
+    # def _get_matching_cost_factor(self, max_gross_head_ft) -> pd.DataFrame:
+    def _get_matching_cost_factor(self, max_gross_head_ft) -> dict:
+        matched_factors = self.cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='max_gross_head_ft_min', operand='<', compare_value=max_gross_head_ft),
+            QueryItem(column_name='max_gross_head_ft_max', operand='>=', compare_value=max_gross_head_ft),
+        ])
+        if matched_factors == None:
             raise Exception(f"Could find steel water channel cost factor for {max_gross_head_ft}")
         
         return matched_factors
@@ -79,7 +75,7 @@ class Penstock(LcaComponent, WaterChannelSteel):
         """
         matched_factors = self._get_matching_cost_factor(self.cost_model_context.penstock_gross_head_ft)
         self._tunnel_diameter_ft = self.cost_model_context.penstock_dia_ft
-        self._cost_factor = WaterChannelSteelCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._cost_factor = WaterChannelSteelCostFactor.model_validate(matched_factors)
         return [CostModelResult(
             component_name="penstock_tunnels",
             group_name="water_conductors",
@@ -108,7 +104,7 @@ class DraftTube(WaterChannelSteel):
         """
         matched_factors = self._get_matching_cost_factor(self.cost_model_context.draft_tube_gross_head_ft)
         self._tunnel_diameter_ft = self.cost_model_context.draft_tube_dia_ft
-        self._cost_factor = WaterChannelSteelCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._cost_factor = WaterChannelSteelCostFactor.model_validate(matched_factors)
         return [CostModelResult(
             component_name="draft_tube_tunnels",
             group_name="water_conductors",

@@ -5,9 +5,9 @@
         "Cost Model"
     ],
     "upper_reservoir": {
-        "volume": "23795098.128",
-        "surface_area": "772949.6",
-        "elevation": "967",
+        "volume": 90000000,
+        "surface_area": 9000000,
+        "elevation": 1000,
         "liner_material": "Unlined",
         "intake_type": "Vertical",
         "dam": {
@@ -18,7 +18,7 @@
     },
     "lower_reservoir": {
         "intake_type": "Horizontal",
-        "volume": "50000000",
+        "volume": 50000000,
         "surface_area": 5000000,
         "elevation": "600",
         "liner_material": "Unlined",

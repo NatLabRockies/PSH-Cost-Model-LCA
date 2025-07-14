@@ -1,7 +1,6 @@
 """
 PSH facility powerstation component
 """
-import pandas as pd
 from typing import List, Union
 from functools import cached_property
 from pydantic import (
@@ -9,7 +8,8 @@ from pydantic import (
     computed_field,
 )
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     CostModelResult,
     CostModelComponent,
     PowerstationLocation,
@@ -32,7 +32,7 @@ class Powerstation(CostModelComponent):
         max_gen_power_kw = self.cost_model_context.max_gen_power_mw * KW_PER_MW
 
         matched_powerstation_factors = self._get_powerstation_cost_factor_df()
-        self._powerstation_cost_factor = PowerstationCostFactor.model_validate(matched_powerstation_factors.to_dict('records')[0])
+        self._powerstation_cost_factor = PowerstationCostFactor.model_validate(matched_powerstation_factors)
         results.append(CostModelResult(
             component_name="powerstation",
             group_name="powerplant_structure",
@@ -41,7 +41,7 @@ class Powerstation(CostModelComponent):
         ))
 
         matched_pump_turbine_factors = self._get_pump_turbine_cost_factor_df()
-        self._pump_turbine_cost_factor = PumpTurbineCostFactor.model_validate(matched_pump_turbine_factors.to_dict('records')[0])
+        self._pump_turbine_cost_factor = PumpTurbineCostFactor.model_validate(matched_pump_turbine_factors)
         results.append(CostModelResult(
             component_name="pump_turbine",
             group_name="powerplant_structure",
@@ -50,56 +50,35 @@ class Powerstation(CostModelComponent):
         ))
         return results
     
-    def _get_powerstation_cost_factor_df(self) -> pd.DataFrame:
-        cost_factors_df: pd.DataFrame = load_dataframe('powerstation-unit-cost-factors')
-        matched_factors = cost_factors_df[
-            (cost_factors_df["geology"] == self.cost_model_context.powerstation_geology.value) &
-            (cost_factors_df["location"] == self.cost_model_context.powerstation_location.value) &
-            (
-                pd.isna(cost_factors_df["mw_min"]) | 
-                (self.cost_model_context.max_gen_power_mw > cost_factors_df["mw_min"])
-            ) & 
-            (
-                pd.isna(cost_factors_df["mw_max"]) | 
-                (self.cost_model_context.max_gen_power_mw <= cost_factors_df["mw_max"])
-            ) &
-            (
-                pd.isna(cost_factors_df["num_units_min"]) | 
-                (self.cost_model_context.num_units > cost_factors_df["num_units_min"])
-            ) & 
-            (
-                pd.isna(cost_factors_df["num_units_max"]) | 
-                (self.cost_model_context.num_units <= cost_factors_df["num_units_max"])
-            )
-        ]
-        if matched_factors.empty:
-            raise Exception(f"Could find intake cost factor for 'vertical'")
+    def _get_powerstation_cost_factor_df(self) -> dict:
+        csv_query = CsvQuery('powerstation-unit-cost-factors')
+        matched_factors = csv_query.fetch_matching_data([
+            QueryItem(column_name='geology', operand='==', compare_value=self.cost_model_context.powerstation_geology.value),
+            QueryItem(column_name='location', operand='==', compare_value=self.cost_model_context.powerstation_location.value),
+            QueryItem(column_name='mw_min', operand='<', compare_value=self.cost_model_context.max_gen_power_mw),
+            QueryItem(column_name='mw_max', operand='>=', compare_value=self.cost_model_context.max_gen_power_mw),
+            QueryItem(column_name='num_units_min', operand='<', compare_value=self.cost_model_context.num_units),
+            QueryItem(column_name='num_units_max', operand='>=', compare_value=self.cost_model_context.num_units),
+        ])
+        if matched_factors == None:
+            raise Exception(f"Could find powerstation cost factor for \
+                            '{self.cost_model_context.powerstation_geology.value}' and '{self.cost_model_context.powerstation_location.value}'")
+
         return matched_factors
     
-    def _get_pump_turbine_cost_factor_df(self) -> pd.DataFrame:
-        cost_factors_df: pd.DataFrame = load_dataframe('pump-turbine-unit-cost-factors')
+    def _get_pump_turbine_cost_factor_df(self) -> dict:
         mw_comparision = self.cost_model_context.max_gen_power_mw / self.cost_model_context.num_units
-        matched_factors = cost_factors_df[
-            (cost_factors_df["location"] == self.cost_model_context.powerstation_location.value) &
-            (
-                pd.isna(cost_factors_df["mw_min"]) | 
-                (mw_comparision > cost_factors_df["mw_min"])
-            ) & 
-            (
-                pd.isna(cost_factors_df["mw_max"]) | 
-                (mw_comparision <= cost_factors_df["mw_max"])
-            ) &
-            (
-                pd.isna(cost_factors_df["num_units_min"]) | 
-                (self.cost_model_context.num_units > cost_factors_df["num_units_min"])
-            ) & 
-            (
-                pd.isna(cost_factors_df["num_units_max"]) | 
-                (self.cost_model_context.num_units <= cost_factors_df["num_units_max"])
-            )
-        ]
-        if matched_factors.empty:
-            raise Exception(f"Could find intake cost factor for 'vertical'")
+        csv_query = CsvQuery('pump-turbine-unit-cost-factors')
+        matched_factors = csv_query.fetch_matching_data([
+            QueryItem(column_name='location', operand='==', compare_value=self.cost_model_context.powerstation_location.value),
+            QueryItem(column_name='mw_min', operand='<', compare_value=mw_comparision),
+            QueryItem(column_name='mw_max', operand='>=', compare_value=mw_comparision),
+            QueryItem(column_name='num_units_min', operand='<', compare_value=self.cost_model_context.num_units),
+            QueryItem(column_name='num_units_max', operand='>=', compare_value=self.cost_model_context.num_units),
+        ])
+        if matched_factors == None:
+            raise Exception(f"Could find pump turbine cost factor for '{self.cost_model_context.powerstation_location.value}'")
+
         return matched_factors
     
     @computed_field

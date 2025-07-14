@@ -1,8 +1,7 @@
-import abc, os, errno
-import pandas as pd
+import abc, os, errno, csv
 from pathlib import Path
 from enum import Enum
-from typing import List, Optional, Union
+from typing import List, Optional, Union, Literal
 from pydantic import (
     BaseModel,
     PositiveInt,
@@ -14,37 +13,69 @@ from pydantic import (
 CACHE_DIR = "../_cache"
 DATA_DIR = "../data/cost_model"
 
-def load_dataframe(name: str) -> pd.DataFrame:
-    """
-    Load a dataframe from a CSV file based on name.
+class QueryItem(BaseModel):
+    column_name: str
+    operand: Literal['<', '<=', '==', '>=', '>']
+    compare_value: Union[str, float, int]
 
-    Parameters:
-    name (str): name of dataframe to load
+class CsvQuery():
+    def __init__(self, name):
+        self.name = name
+        base_path = Path(__file__).parent
+        csv_filepath = base_path / f"{DATA_DIR}/{name}.csv"
 
-    Return:
-    DataFrame
+        if not os.path.isfile(csv_filepath):
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), csv_filepath)
+        
+        with open(csv_filepath, mode='r') as csv_file:
+            csv_reader = csv.DictReader(csv_file)
+            self.csv_rows = []
+            for row in csv_reader:
+                # Convert numbers to floats.
+                for key in row:
+                    if self.is_numeric(row[key]):
+                        row[key] = float(row[key])
+                    elif row[key] == '':
+                        row[key] = None
+                self.csv_rows.append(row)
 
-    Raises:
-    FileNotFoundError
-    """
-    base_path = Path(__file__).parent
-    cache_path = base_path / CACHE_DIR
+    def is_numeric(self, value):
+        try:
+            float(value)
+            return True
+        except ValueError:
+            return False
 
-    csv_filepath = base_path / f"{DATA_DIR}/{name}.csv"
-    cache_filepath = base_path / f"{CACHE_DIR}/{name}.pkl"
+    def fetch_matching_data(self, query_items: List[QueryItem]):
+        for row in self.csv_rows:
+            # row_matches_query = False
+            # print(row)
+            matching_cols = 0
+            for query_item in query_items:
+                if query_item.column_name not in row:
+                    raise Exception(f"Could not find {query_item.column_name} in '{self.name}' file")
 
-    if not os.path.isfile(csv_filepath):
-        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), csv_filepath)
+                row_value = row[query_item.column_name]
 
-    if os.path.isfile(cache_filepath):
-        dataframe = pd.read_pickle(cache_filepath)
-    else:
-        if not os.path.exists(cache_path):
-            os.makedirs(cache_path)
-        dataframe = pd.read_csv(csv_filepath)
-        dataframe.replace({float('nan'): None}, inplace=True)
-        dataframe.to_pickle(cache_filepath)
-    return dataframe
+                if query_item.operand == '<' and (row_value == None or row_value < query_item.compare_value):
+                    # print(f"{row_value} matches < {query_item.compare_value}")
+                    matching_cols += 1
+                elif query_item.operand == '<=' and (row_value == None or row_value <= query_item.compare_value):
+                    # print(f"{row_value} matches <= {query_item.compare_value}")
+                    matching_cols += 1
+                elif query_item.operand == '==' and row_value == query_item.compare_value:
+                    # print(f"{row_value} matches == {query_item.compare_value}")
+                    matching_cols += 1
+                elif query_item.operand == '>=' and (row_value == None or row_value >= query_item.compare_value):
+                    # print(f"{row_value} matches >= {query_item.compare_value}")
+                    matching_cols += 1
+                elif query_item.operand == '>' and (row_value == None or row_value > query_item.compare_value):
+                    # print(f"{row_value} matches > {query_item.compare_value}")
+                    matching_cols += 1
+            
+            if len(query_items) == matching_cols:
+                return row
+        return None
 
 class PowerstationGeology(Enum):
     average = "Average"

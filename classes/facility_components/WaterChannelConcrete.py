@@ -2,7 +2,6 @@
 PSH facility water channel (headrace or tailrace)
 """
 import math, abc
-import pandas as pd
 from typing import Union, List, ClassVar
 from functools import cached_property
 from pydantic import (
@@ -11,7 +10,8 @@ from pydantic import (
 )
 from psh_types.lca_types import LcaResult, LcaComponent
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     CostModelResult,
     CostModelComponent,
     TunnelCostFactor
@@ -34,7 +34,7 @@ STEEL_CONSTANT_HEAD_TAILRACE = 0.01
 class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: this will load for LCA as well... move to conditional.
     # Non-mutable, class vars
-    cost_factors_df: ClassVar[pd.DataFrame] = load_dataframe('tunnel-unit-cost-factors')
+    cost_factors_data: ClassVar[CsvQuery] = CsvQuery('tunnel-unit-cost-factors')
 
     # Private variables.
     _tunnel_cost_factor: Union[TunnelCostFactor, None] = None
@@ -71,19 +71,14 @@ class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
         ))
         return results
     
-    def _get_matching_cost_factor(self, conveyance_length_mi) -> pd.DataFrame:
-        matched_factors: pd.DataFrame = self.cost_factors_df[
-            (self.cost_factors_df["tunneling_condition"] == self.cost_model_context.tunneling_condition.value) &
-            (
-                pd.isna(self.cost_factors_df["conveyance_length_mi_min"]) | 
-                (conveyance_length_mi > self.cost_factors_df["conveyance_length_mi_min"])
-            ) & 
-            (
-                pd.isna(self.cost_factors_df["conveyance_length_mi_max"]) | 
-                (conveyance_length_mi <= self.cost_factors_df["conveyance_length_mi_max"])
-            )
-        ]
-        if matched_factors.empty:
+    # def _get_matching_cost_factor(self, conveyance_length_mi) -> pd.DataFrame:
+    def _get_matching_cost_factor(self, conveyance_length_mi) -> dict:
+        matched_factors = self.cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='tunneling_condition', operand='==', compare_value=self.cost_model_context.tunneling_condition.value),
+            QueryItem(column_name='conveyance_length_mi_min', operand='<', compare_value=conveyance_length_mi),
+            QueryItem(column_name='conveyance_length_mi_max', operand='>=', compare_value=conveyance_length_mi),
+        ])
+        if matched_factors == None:
             raise Exception(f"Could find tunnel cost factor for {self.cost_model_context.tunneling_condition.value} and {conveyance_length_mi}")
         
         return matched_factors
@@ -135,7 +130,7 @@ class Headrace(WaterChannelConcrete):
 
         conveyance_length_mi = self.cost_model_context.upper_tunnel_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
         matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
-        self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors)
         results.append(CostModelResult(
             component_name="high_low_pressure_tunnels",
             group_name="water_conductors",
@@ -163,7 +158,7 @@ class Tailrace(WaterChannelConcrete):
         """
         conveyance_length_mi = self.cost_model_context.tailrace_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
         matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
-        self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors)
         return [CostModelResult(
             component_name="tailrace_tunnels",
             group_name="water_conductors",

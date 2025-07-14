@@ -1,4 +1,3 @@
-import pandas as pd
 from typing import List, Union
 from functools import cached_property
 from pydantic import (
@@ -6,7 +5,8 @@ from pydantic import (
     computed_field,
 )
 from psh_types.cost_model_types import (
-    load_dataframe,
+    CsvQuery,
+    QueryItem,
     CostModelComponent,
     CostModelResult,
     SwitchyardCostFactor
@@ -19,21 +19,15 @@ class Switchyard(CostModelComponent):
         """
         Function definition from abstract base class CostModelComponent
         """
-        cost_factors_df: pd.DataFrame = load_dataframe('switchyard-unit-cost-factors')
-        matched_factors = cost_factors_df[
-            (
-                pd.isna(cost_factors_df["substation_voltage_kv_min"]) | 
-                (self.cost_model_context.substation_voltage_kv > cost_factors_df["substation_voltage_kv_min"])
-            ) & 
-            (
-                pd.isna(cost_factors_df["substation_voltage_kv_max"]) | 
-                (self.cost_model_context.substation_voltage_kv <= cost_factors_df["substation_voltage_kv_max"])
-            )
-        ]
-        if matched_factors.empty:
+        cost_factors_data = CsvQuery('switchyard-unit-cost-factors')
+        matched_factors = cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='substation_voltage_kv_min', operand='<', compare_value=self.cost_model_context.substation_voltage_kv),
+            QueryItem(column_name='substation_voltage_kv_max', operand='>=', compare_value=self.cost_model_context.substation_voltage_kv),
+        ])
+        if matched_factors == None:
             raise Exception(f"Could find switchyard cost factor for {self.cost_model_context.substation_voltage_kv}")
         
-        self._cost_factor = SwitchyardCostFactor.model_validate(matched_factors.to_dict('records')[0])
+        self._cost_factor = SwitchyardCostFactor.model_validate(matched_factors)
         return [CostModelResult(
             component_name="switchyard",
             group_name="switchyard",
