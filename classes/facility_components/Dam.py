@@ -16,7 +16,7 @@ from psh_types.cost_model_types import CostModelResult, CostModelComponent
 
 from constants.conversions import (
     FT_PER_M,
-    M3_PER_ACRE_FT,
+    M3_PER_CUBIC_YD,
     M3_PER_FT3,
     TONS_PER_KG,
     TONS_REINFORCE_STEEL_PER_M3,
@@ -147,13 +147,13 @@ class Dam(LcaComponent, CostModelComponent):
             dam_constant_b = 0.00386
             dam_constant_c = 0.0707
         elif self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
-            dam_constant_a = 0.00006
-            dam_constant_b = 0.017
-            dam_constant_c = -0.7412
-        elif self.material == DamMaterial.roller_compacted_concrete:
             dam_constant_a = 0.00004
             dam_constant_b = 0.0099
             dam_constant_c = -0.4173
+        elif self.material == DamMaterial.roller_compacted_concrete:
+            dam_constant_a = 0.00002
+            dam_constant_b = -0.0016
+            dam_constant_c = 0.2021
 
         return (
             (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft + dam_constant_c) *
@@ -163,7 +163,7 @@ class Dam(LcaComponent, CostModelComponent):
     @computed_field
     @cached_property
     def volume_m3(self) -> PositiveFloat:
-        return self.volume_cy * M3_PER_ACRE_FT
+        return self.volume_cy * M3_PER_CUBIC_YD
     
     """
     Private computed fields used by ghg_per_material() and get_component_costs()

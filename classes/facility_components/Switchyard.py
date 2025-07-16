@@ -31,7 +31,8 @@ class Switchyard(CostModelComponent):
         return [CostModelResult(
             component_name="switchyard",
             group_name="switchyard",
-            quantity=self.cost_model_context.num_units,
+            # quantity=self.cost_model_context.num_units,
+            quantity=1,
             base_unit_cost=self._unit_cost
         )]
     
@@ -44,7 +45,7 @@ class Switchyard(CostModelComponent):
             self._cost_factor.power_factor + 
             (
                 self._cost_factor.multiplier_c * 
-                self.cost_model_context.num_units - 
+                self.cost_model_context.num_units + 
                 self._cost_factor.additional_cost
             )
         )

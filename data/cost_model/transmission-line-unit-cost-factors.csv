@@ -1,0 +1,5 @@
+transmission_voltage_kv_min,transmission_voltage_kv_max,multiplier_a,multiplier_b,multiplier_c,power_factor,additional_cost
+,138,1000,0.0043,-0.028,2,108.72
+138,230,1000,0.0007,-0.0382,2,169.98
+230,345,1000,0.0003,-0.2536,2,335.57
+345,,1000,0.00004,-0.0652,2,428.5

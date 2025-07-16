@@ -14,7 +14,9 @@ from psh_types.cost_model_types import (
     QueryItem,
     CostModelResult,
     CostModelComponent,
-    WaterChannelSteelCostFactor
+    PenstockLocation,
+    WaterChannelSteelCostFactor,
+    SurfacePenstockCostFactor
 )
 from constants.conversions import (
     M3_PER_FT3,
@@ -37,7 +39,6 @@ class WaterChannelSteel(CostModelComponent):
     _cost_factor: Union[WaterChannelSteelCostFactor, None] = None
     _tunnel_diameter_ft: NonNegativeFloat = 0
 
-    # def _get_matching_cost_factor(self, max_gross_head_ft) -> pd.DataFrame:
     def _get_matching_cost_factor(self, max_gross_head_ft) -> dict:
         matched_factors = self.cost_factors_data.fetch_matching_data([
             QueryItem(column_name='max_gross_head_ft_min', operand='<', compare_value=max_gross_head_ft),
@@ -73,15 +74,36 @@ class Penstock(LcaComponent, WaterChannelSteel):
         """
         Function definition from abstract base class CostModelComponent
         """
-        matched_factors = self._get_matching_cost_factor(self.cost_model_context.penstock_gross_head_ft)
+        matched_factors = self._get_matching_cost_factor(self.cost_model_context.max_gross_head_ft)
         self._tunnel_diameter_ft = self.cost_model_context.penstock_dia_ft
         self._cost_factor = WaterChannelSteelCostFactor.model_validate(matched_factors)
-        return [CostModelResult(
+
+        results: List[CostModelResult] = [CostModelResult(
             component_name="penstock_tunnels",
             group_name="water_conductors",
             quantity=self.cost_model_context.penstock_length_ft,
             base_unit_cost=self._unit_cost
         )]
+
+        if self.cost_model_context.penstock_location == PenstockLocation.surface:
+            # TODO: where does 0.25 come from?
+            surface_penstock_length_ft = self.cost_model_context.num_units * self.cost_model_context.mean_gross_head_ft * 0.25
+            sp_cost_factors_data = CsvQuery('surface-penstock-unit-cost-factors')
+            matched_factors = sp_cost_factors_data.fetch_matching_data([
+                QueryItem(column_name='max_gross_head_ft_min', operand='<', compare_value=self.cost_model_context.max_gross_head_ft),
+                QueryItem(column_name='max_gross_head_ft_max', operand='>=', compare_value=self.cost_model_context.max_gross_head_ft),
+            ])
+            cost_factor = SurfacePenstockCostFactor.model_validate(matched_factors)
+            # TODO: where does the 1000 come from?
+            sp_unit_cost = cost_factor.multiplier_a * self.cost_model_context.penstock_dia_ft ** cost_factor.power_factor * 1000
+            results.append(CostModelResult(
+                component_name="surface_penstocks",
+                group_name="water_conductors",
+                quantity=surface_penstock_length_ft,
+                base_unit_cost=sp_unit_cost
+            ))
+
+        return results
     
     @computed_field
     @cached_property

@@ -36,7 +36,8 @@ from constants.conversions import (
     M2_PER_ACRE,
     KG_PER_KW,
     KW_PER_MW,
-    M2_PER_HECTARE
+    M2_PER_HECTARE,
+    FT2_PER_ACRE
 )
 
 from constants.gwp_material import (
@@ -73,6 +74,16 @@ GEOMEMBRANE_LINER_THICKNESS = 0.0381
 LINER_MULTIPLIER_A = 2
 LINER_MULTIPLIER_B = (1/3)
 
+class LinerMaterial(Enum):
+    unlined = "Unlined"
+    asphalt_single = "Asphalt Single Liner"
+    asphalt_double = "Asphalt Double Liner"
+    geomembrane_single = "Geomembrane Single Liner"
+    geomembrane_double = "Geomembrane Double Liner"
+    clay = "Clay"
+    concrete = "Concrete"
+    # TODO: add HDPE
+
 annualFillGwpPerGridMix = defaultdict(defaultdict)
 annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.midcase] = WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3
 annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.zero_by_35] = WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3
@@ -81,12 +92,13 @@ annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.midcase] = WATE
 annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_35] = WATER_ANNUAL_MAKEUP_0BY35_100_GWP_M3
 annualFillGwpPerGridMix[PlantLifetime.one_hundred_years][GridMix.zero_by_50] = WATER_ANNUAL_MAKEUP_0BY50_100_GWP_M3
 
-class LinerMaterial(Enum):
-    unlined = "Unlined"
-    asphalt = "Asphalt"
-    geomembrane = "Geomembrane"
-    clay = "Clay"
-    concrete = "Concrete"
+costPerLinerMaterial = defaultdict()
+costPerLinerMaterial[LinerMaterial.asphalt_single] = 5.56
+costPerLinerMaterial[LinerMaterial.asphalt_double] = 10.56
+costPerLinerMaterial[LinerMaterial.geomembrane_single] = 3.33
+costPerLinerMaterial[LinerMaterial.geomembrane_double] = 4.44
+costPerLinerMaterial[LinerMaterial.clay] = 5.0
+costPerLinerMaterial[LinerMaterial.concrete] = 5.56
 
 class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: review liner density and multiplier. What about unlined?
@@ -96,7 +108,8 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     volume: PositiveFloat
     surface_area: PositiveFloat
     elevation: PositiveFloat = Field(gt=0, le=15000)
-    liner_material: Optional[LinerMaterial] = Field(default=None, validate_default=True)
+    intake_type: IntakeType
+    liner_material: LinerMaterial
 
     # Private variables.
     _intake_cost_factor: Union[IntakeCostFactor, None] = None
@@ -106,11 +119,14 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
 
     # Dictionary of mapped GWP for various inputs.
     emissions_multiplier_per_efficiency: ClassVar[EmissionsMultipliersPerEfficiency] = EmissionsMultipliersPerEfficiency()
+    # TODO: should the double layer values also double the the GWP?
     gwp_per_liner_material: ClassVar[Dict[LinerMaterial, float]] = {
-        LinerMaterial.asphalt: RESERVOIR_LINER_ASPHALT_GWP_KG,
+        LinerMaterial.asphalt_single: RESERVOIR_LINER_ASPHALT_GWP_KG,
+        LinerMaterial.asphalt_double: RESERVOIR_LINER_ASPHALT_GWP_KG,
         LinerMaterial.clay: RESERVOIR_LINER_CLAY_GWP_KG,
         LinerMaterial.concrete: RESERVOIR_LINER_CONCRETE_GWP_KG,
-        LinerMaterial.geomembrane: RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
+        LinerMaterial.geomembrane_single: RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
+        LinerMaterial.geomembrane_double: RESERVOIR_LINER_GEOMEMBRANE_GWP_KG,
     }
 
     @property
@@ -121,6 +137,11 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @property
     @abc.abstractmethod
     def get_intake_outlet_costs(self) -> List[CostModelResult]:
+        """Get a cost of intakes and outlets"""
+
+    @property
+    @abc.abstractmethod
+    def get_liner_cost(self) -> CostModelResult:
         """Get a cost of intakes and outlets"""
 
     def get_material_gwp(self) -> List[LcaResult]:
@@ -179,20 +200,39 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     def get_component_costs(self) -> List[CostModelResult]:
         results: List[CostModelResult] = self.get_dam_costs()
         results.append(self.get_intake_outlet_costs())
+        results.append(self.get_liner_cost())
         return results
 
-    @field_validator('liner_material', mode='after')
-    def validate_liner_material(cls, liner_material: str, info: ValidationInfo) -> str:
-        """
-        Validate that the liner material is present for LCA calculations.
-        """
-        if info.context and ModelType.lca in info.context.get('model_types', []) and liner_material == None:
-            raise PydanticCustomError("missing", "The reservoir liner material is required for the LCA model")
-        return liner_material
+    # @field_validator('liner_material', mode='after')
+    # def validate_liner_material(cls, liner_material: str, info: ValidationInfo) -> str:
+    #     """
+    #     Validate that the liner material is present for LCA calculations.
+    #     """
+    #     if info.context and ModelType.lca in info.context.get('model_types', []) and liner_material == None:
+    #         raise PydanticCustomError("missing", "The reservoir liner material is required for the LCA model")
+    #     return liner_material
 
     """
     Private computed fields used by ghg_per_material() and get_component_costs()
     """
+    @computed_field
+    @cached_property
+    def intake_type_value(self) -> str:
+        return IntakeType.vertical.value if self.intake_type == IntakeType.vertical else IntakeType.horizontal.value
+
+    @computed_field
+    @cached_property
+    def liner_base_unit_cost(self) -> float:
+        if self.liner_material == LinerMaterial.unlined:
+            return 0
+        
+        return costPerLinerMaterial[self.liner_material]
+
+    @computed_field
+    @cached_property
+    def surface_area_sqft(self) -> float:
+        return self.surface_area / M2_PER_ACRE * FT2_PER_ACRE
+
     @computed_field
     @cached_property
     def surface_area_hectares(self) -> float:
@@ -211,11 +251,11 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def _liner_density(self) -> float:
-        if (self.liner_material == LinerMaterial.asphalt):
+        if (self.liner_material == LinerMaterial.asphalt_single or self.liner_material == LinerMaterial.asphalt_double):
             return RESERVOIR_LINER_DENSITY_ASPHALT
         elif (self.liner_material == LinerMaterial.clay):
             return RESERVOIR_LINER_DENSITY_CLAY
-        elif (self.liner_material == LinerMaterial.geomembrane):
+        elif (self.liner_material == LinerMaterial.geomembrane_single or self.liner_material == LinerMaterial.geomembrane_double):
             return RESERVOIR_LINER_DENSITY_GEOMEMBRANE
         elif (self.liner_material == LinerMaterial.concrete):
             return RESERVOIR_LINER_DENSITY_CONCRETE
@@ -224,11 +264,11 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def _liner_multiplier(self) -> float:
-        if (self.liner_material == LinerMaterial.asphalt):
+        if (self.liner_material == LinerMaterial.asphalt_single or self.liner_material == LinerMaterial.asphalt_double):
             return RESERVOIR_LINER_MATERIAL_MULTIPLIER_ASPHALT_CONCRETE
         elif (self.liner_material == LinerMaterial.clay):
             return RESERVOIR_LINER_MATERIAL_MULTIPLIER_CLAY
-        elif (self.liner_material == LinerMaterial.geomembrane):
+        elif (self.liner_material == LinerMaterial.geomembrane_single or self.liner_material == LinerMaterial.geomembrane_double):
             return RESERVOIR_LINER_MATERIAL_MULTIPLIER_GEOMEMBRANE
         elif (self.liner_material == LinerMaterial.concrete):
             return RESERVOIR_LINER_MATERIAL_MULTIPLIER_CONCRETE
@@ -279,24 +319,32 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         if self._intake_cost_factor == None:
             return 0
         return (
-            self._intake_cost_factor.multiplier_a * self.cost_model_context.penstock_dia_ft ** self._intake_cost_factor.power_factor + 
-            self._intake_cost_factor.multiplier_b * self.cost_model_context.penstock_dia_ft + self._intake_cost_factor.additional_diameter
+            self._intake_cost_factor.multiplier_a * self.cost_model_context.adjusted_tunnel_dia_ft ** self._intake_cost_factor.power_factor + 
+            self._intake_cost_factor.multiplier_b * self.cost_model_context.adjusted_tunnel_dia_ft + self._intake_cost_factor.additional_diameter
         ) * self._intake_cost_factor.multiplier_c
     
 class UpperReservoir(Reservoir):
     def get_dam_costs(self) -> List[CostModelResult]:
         return self.dam.get_component_costs("upper")
+
+    def get_liner_cost(self) -> CostModelResult:
+        return CostModelResult(
+            component_name="upper_reservoir_liner",
+            group_name="reservoirs_dams_waterways",
+            quantity=self.surface_area_sqft,
+            base_unit_cost=self.liner_base_unit_cost
+        )
     
     def get_intake_outlet_costs(self) -> CostModelResult:
         matched_factors = self.cost_factors_data.fetch_matching_data([
-            QueryItem(column_name='intake_type', operand='==', compare_value=IntakeType.vertical.value)
+            QueryItem(column_name='intake_type', operand='==', compare_value=self.intake_type_value)
         ])
         if matched_factors == None:
-            raise Exception(f"Could find intake cost factor for '{IntakeType.vertical.value}'")
+            raise Exception(f"Could find intake cost factor for '{self.intake_type_value}'")
 
         self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors)
         return CostModelResult(
-            component_name="upper_intake_outlet_vertical",
+            component_name=f"upper_intake_outlet_{self.intake_type_value.lower()}",
             group_name="reservoirs_dams_waterways",
             quantity=self.cost_model_context.num_tunnels,
             base_unit_cost=self._intake_unit_cost
@@ -306,16 +354,24 @@ class LowerReservoir(Reservoir):
     def get_dam_costs(self) -> List[CostModelResult]:
         return self.dam.get_component_costs("lower")
     
+    def get_liner_cost(self) -> CostModelResult:
+        return CostModelResult(
+            component_name="lower_reservoir_liner",
+            group_name="reservoirs_dams_waterways",
+            quantity=self.surface_area_sqft,
+            base_unit_cost=self.liner_base_unit_cost
+        )
+    
     def get_intake_outlet_costs(self) -> CostModelResult:
         matched_factors = self.cost_factors_data.fetch_matching_data([
-            QueryItem(column_name='intake_type', operand='==', compare_value=IntakeType.horizontal.value)
+            QueryItem(column_name='intake_type', operand='==', compare_value=self.intake_type_value)
         ])
         if matched_factors == None:
-            raise Exception(f"Could find intake cost factor for '{IntakeType.horizontal.value}'")
+            raise Exception(f"Could find intake cost factor for '{self.intake_type_value}'")
         
         self._intake_cost_factor = IntakeCostFactor.model_validate(matched_factors)
         return CostModelResult(
-            component_name="lower_intake_outlet_horizontal",
+            component_name=f"lower_intake_outlet_{self.intake_type_value.lower()}",
             group_name="reservoirs_dams_waterways",
             quantity=self.cost_model_context.num_tunnels,
             base_unit_cost=self._intake_unit_cost

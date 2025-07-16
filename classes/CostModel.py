@@ -2,7 +2,7 @@
 Class for running the cost model for a pump storage hydropower facility.
 """
 
-from typing import List, Union
+from typing import List, Union, Optional
 from pydantic import (
     PositiveFloat,
     NonNegativeFloat,
@@ -12,7 +12,9 @@ from classes.facility_components.WaterChannelSteel import DraftTube
 from classes.facility_components.Powerstation import Powerstation
 from classes.facility_components.TransportationAccess import TransportationAccess
 from classes.facility_components.Switchyard import Switchyard
+from classes.facility_components.TransmissionNetwork import TransmissionNetwork
 from classes.facility_components.Land import Land
+from classes.facility_components.WaterSupply import WaterSupply
 from psh_types.cost_model_types import (
     CsvQuery,
     QueryItem,
@@ -25,33 +27,54 @@ from psh_types.cost_model_types import (
     CostModelContext,
     PowerstationGeology,
     PowerstationLocation,
+    PenstockLocation,
     IntakeType,
+    PumpType,
+    AccessRoadType,
+    AccessRoadTerrain,
+    TransmissionType,
+    TransmissionTerrain,
     TunnelingCondition
 )
+from constants.psh_constants import HIGHWAY_REALIGNMENT_PERCENT
 
 class CostModel(PshFacility):
     # Cost model-specific fields.
     location: UsLocation = UsLocation.united_states
     powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
     powerstation_location: PowerstationLocation = PowerstationLocation.underground
+    penstock_location: PenstockLocation = PenstockLocation.underground
     intake_type: IntakeType = IntakeType.horizontal
+    pump_type: PumpType = PumpType.fixed
+    access_road_length_km: NonNegativeFloat = 5.81
+    access_road_type: AccessRoadType = AccessRoadType.new
+    access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
+    needs_highway_realignment: bool = True
     tunneling_condition: TunnelingCondition = TunnelingCondition.poor
-    land_acre_cost: NonNegativeFloat = 7444
+    acreage_to_purchase: NonNegativeFloat = 2185
+    needs_water_supply: bool = True
+    water_supply_cost: NonNegativeFloat = 200
     moab_demoab: NonNegativeFloat = 0.05
     sales_tax: NonNegativeFloat = 0.06
     contingency: NonNegativeFloat = 0.33
     epc_cost: NonNegativeFloat = 0.28
     developer_cost: NonNegativeFloat = 0.03
     overhead_profit: NonNegativeFloat = 0.07
-    # TODO: should this computed?
+    transmission_distance_km: NonNegativeFloat = 21.72614
+    transmission_voltage_kv: NonNegativeFloat = 500
+    transmission_type: TransmissionType = TransmissionType.double
+    transmission_terrain: TransmissionTerrain = TransmissionTerrain.mountain
     substation_voltage_kv: PositiveFloat = 500
+    land_acre_cost: Optional[NonNegativeFloat] = None
 
     # Cost model-only components.
     draft_tube: DraftTube = DraftTube()
     powerstation: Powerstation = Powerstation()
     transportation_access: TransportationAccess = TransportationAccess()
     switchyard: Switchyard = Switchyard()
+    transmission_network: TransmissionNetwork = TransmissionNetwork()
     land: Land = Land()
+    water: WaterSupply = WaterSupply()
 
     # Private properties.
     _location_factor: Union[LocationFactor, None] = None
@@ -62,14 +85,13 @@ class CostModel(PshFacility):
         """
         Update context needed for LCA calculations in components.
         """
+        self._load_land_cost()
         self._set_component_context()
         self._load_location_factor()
         return super().model_post_init(__context)
     
     def get_results(self):
         self._calculate_facility_costs()
-        # print(self._raw_output)
-        # TODO: create table output
         return self._raw_output.model_dump_json()
     
     def _set_component_context(self) -> None:
@@ -81,6 +103,7 @@ class CostModel(PshFacility):
             penstock_dia_ft=self.penstock_dia_ft,
             penstock_length_ft=self.penstock_length_ft,
             penstock_gross_head_ft=self.penstock_gross_head_ft,
+            max_gross_head_ft=self.max_gross_head_ft,
             draft_tube_dia_ft=self.draft_tube_dia_ft,
             draft_tube_length_ft=self.draft_tube_length_ft,
             draft_tube_gross_head_ft=self.draft_tube_gross_head_ft,
@@ -88,16 +111,31 @@ class CostModel(PshFacility):
             num_units=self.num_units,
             tunneling_condition=self.tunneling_condition,
             adjusted_tunnel_dia_ft=self.adjusted_tunnel_dia_ft,
+            conveyance_length_ft=self.conveyance_length_ft,
             mean_gross_head_ft=self.mean_gross_head_ft,
             tailrace_length_ft=self.tailrace_length_ft,
             powerstation_geology=self.powerstation_geology,
             powerstation_location=self.powerstation_location,
+            pump_type=self.pump_type,
+            access_road_length_km=self.access_road_length_km,
+            access_road_type=self.access_road_type,
+            access_road_terrain=self.access_road_terrain,
+            needs_highway_realignment=self.needs_highway_realignment,
+            mean_pump_discharge_cfs=self.mean_pump_discharge_cfs,
+            penstock_location=self.penstock_location,
             max_gen_power_mw=self.max_gen_power_mw,
+            mean_gen_power_mw=self.mean_gen_power_mw,
             max_gen_net_head_ft=self.max_gen_net_head_ft,
             substation_voltage_kv=self.substation_voltage_kv,
+            transmission_distance_km=self.transmission_distance_km,
+            transmission_voltage_kv=self.transmission_voltage_kv,
+            transmission_type=self.transmission_type,
+            transmission_terrain=self.transmission_terrain,
             upper_res_hectares=self.upper_reservoir.surface_area_hectares,
             lower_res_hectares=self.lower_reservoir.surface_area_hectares,
+            acreage_to_purchase=self.acreage_to_purchase,
             land_acre_cost=self.land_acre_cost,
+            water_supply_cost=self.water_supply_cost,
             # For headrace, use values from other fields
             upper_tunnel_length_ft=self.tailrace_length_ft,
         )
@@ -111,9 +149,11 @@ class CostModel(PshFacility):
         self.transportation_access.cost_model_context = cost_model_context
         self.switchyard.cost_model_context = cost_model_context
         self.land.cost_model_context = cost_model_context
+        self.water.cost_model_context = cost_model_context
+        self.transmission_network.cost_model_context = cost_model_context
         return
     
-    def _load_location_factor(self):
+    def _load_location_factor(self) -> None:
         """
         Load the location adjustment factors data.
         """
@@ -126,6 +166,21 @@ class CostModel(PshFacility):
             raise Exception(f"Could not find location adjustment factor for {self.location.value}")
 
         self._location_factor = LocationFactor.model_validate(matched_factors)
+        return
+    
+    def _load_land_cost(self) -> None:
+        if self.land_acre_cost != None:
+            return
+        
+        land_cost_data = CsvQuery('land-costs')
+        matched_data = land_cost_data.fetch_matching_data([
+            QueryItem(column_name='state', operand='==', compare_value=self.location.value)
+        ])
+
+        if matched_data == None:
+            raise Exception(f"Could not find land cost data for {self.location.value}")
+        
+        self.land_acre_cost = matched_data['avg_cost_per_acre']
         return
 
     def _calculate_facility_costs(self) -> None:
@@ -148,12 +203,21 @@ class CostModel(PshFacility):
 
         # Roads, access, etc.
         self._calculate_component_costs(self.transportation_access)
+        if self.needs_highway_realignment:
+            self._calculate_highway_realignment_costs()
 
         # Switchyard
         self._calculate_component_costs(self.switchyard)
 
+        # Transmission Network
+        self._calculate_component_costs(self.transmission_network)
+
         # Land
         self._calculate_component_costs(self.land)
+
+        # Water supply
+        if self.needs_water_supply:
+            self._calculate_component_costs(self.water)
 
         # Indirect costs, do not have market or inflation factors
         self._calculate_indirect_costs()
@@ -165,21 +229,9 @@ class CostModel(PshFacility):
             matched_factors = self._inflation_market_data.fetch_matching_data([
                 QueryItem(column_name='component_name', operand='==', compare_value=result.component_name)
             ])
-            # print(f'new inflation {result.component_name}')
-            # print(matched_factors)
-
-            # matched_factors = self._inflation_market_df[
-            #     (self._inflation_market_df["component_name"] == result.component_name)
-            # ]
-
-            # if matched_factors.empty:
-            #     raise Exception(f"Could not find inflation/market adjustment factor for {result.component_name}")
             if matched_factors == None:
                 raise Exception(f"Could not find inflation/market adjustment factor for {result.component_name}")
             
-            # print(f'orig inflation {result.component_name}')
-            # print(matched_factors.to_dict('records')[0])
-            # cost_factors = CostFactor(**matched_factors.to_dict('records')[0])
             cost_factors = CostFactor(**matched_factors)
             # TODO: do we use equipment cost from location factor?
             result.location_factor = self._location_factor.material_cost / 100
@@ -214,6 +266,24 @@ class CostModel(PshFacility):
         else:
             print(f"Cannot find output for {result.group_name}")
     
+    def _calculate_highway_realignment_costs(self) -> None:
+        access_road_costs = next((item for item in self._raw_output.component_costs if item.component_name == 'access_roads'), None)
+        if access_road_costs == None:
+            return
+
+        highway_realignment_result = CostModelResult(
+            component_name="highway_realignment",
+            group_name="roads_railways_bridges_access",
+            quantity=HIGHWAY_REALIGNMENT_PERCENT,
+            base_unit_cost=access_road_costs.total_component_cost,
+            location_factor=1,
+            inflation_factor=1,
+            market_adjustment_factor=1
+        )
+        self._add_component_cost_to_output(highway_realignment_result)
+        self._add_to_total_cost(highway_realignment_result.total_component_cost)
+        self._raw_output.component_costs.append(highway_realignment_result)
+
     def _calculate_indirect_costs(self) -> None:
         # Calculate each indirect cost and add to total.
         initial_total = self._raw_output.total

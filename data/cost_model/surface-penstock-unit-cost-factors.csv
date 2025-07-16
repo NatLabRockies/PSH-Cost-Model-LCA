@@ -1,0 +1,6 @@
+max_gross_head_ft_min,max_gross_head_ft_max,multiplier_a,power_factor
+,300,0.02,1.885
+300,500,0.0226,1.9901
+500,700,0.0365,1.9417
+700,1000,0.0483,1.9694
+1000,,0.0721,1.9647

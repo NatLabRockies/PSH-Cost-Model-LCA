@@ -90,6 +90,22 @@ class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
 
     @computed_field
     @cached_property
+    def tunnel_length_ft(self) -> NonNegativeFloat:
+        return (
+            (self.cost_model_context.conveyance_length_ft - 
+             self.cost_model_context.mean_gross_head_ft - 
+             (self.cost_model_context.penstock_length_ft / self.cost_model_context.num_units) -
+             (self.cost_model_context.draft_tube_length_ft / self.cost_model_context.num_units)
+            ) * 0.5
+        ) * self.cost_model_context.num_tunnels
+
+    @computed_field
+    @cached_property
+    def tunnel_length_mi(self) -> NonNegativeFloat:
+        return self.tunnel_length_ft / FT_PER_MILE
+
+    @computed_field
+    @cached_property
     def concrete_m3(self) -> NonNegativeFloat:
         concrete_ft3 = math.pi * (
             math.pow(self.tunnel_radius_ft, 2) - 
@@ -128,13 +144,12 @@ class Headrace(WaterChannelConcrete):
             )
         ]
 
-        conveyance_length_mi = self.cost_model_context.upper_tunnel_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
-        matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
+        matched_factors = self._get_matching_cost_factor(self.tunnel_length_mi)
         self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors)
         results.append(CostModelResult(
             component_name="high_low_pressure_tunnels",
             group_name="water_conductors",
-            quantity=self.cost_model_context.num_tunnels * self.cost_model_context.mean_gross_head_ft,
+            quantity=self.tunnel_length_ft,
             base_unit_cost=self._tunnel_unit_cost
         ))
         return results
@@ -156,12 +171,11 @@ class Tailrace(WaterChannelConcrete):
         """
         Function definition from abstract base class CostModelComponent
         """
-        conveyance_length_mi = self.cost_model_context.tailrace_length_ft / self.cost_model_context.num_tunnels * FT_PER_MILE
-        matched_factors = self._get_matching_cost_factor(conveyance_length_mi)
+        matched_factors = self._get_matching_cost_factor(self.tunnel_length_mi)
         self._tunnel_cost_factor = TunnelCostFactor.model_validate(matched_factors)
         return [CostModelResult(
             component_name="tailrace_tunnels",
             group_name="water_conductors",
-            quantity=self.cost_model_context.num_tunnels * self.cost_model_context.mean_gross_head_ft,
+            quantity=self.tunnel_length_ft,
             base_unit_cost=self._tunnel_unit_cost
         )]

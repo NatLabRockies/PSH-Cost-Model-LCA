@@ -85,6 +85,10 @@ class PowerstationLocation(Enum):
     underground = "Underground"
     surface = "Surface"
 
+class PenstockLocation(Enum):
+    underground = "Underground"
+    surface = "Surface"
+
 class IntakeType(Enum):
     horizontal = "Horizontal"
     vertical = "Vertical"
@@ -92,6 +96,34 @@ class IntakeType(Enum):
 class TunnelingCondition(Enum):
     average = "Average"
     poor = "Poor"
+
+class PumpType(Enum):
+    fixed = "Fixed"
+    variable = "Variable"
+
+class AccessRoadTerrain(Enum):
+    flat = "Flat"
+    steep = "Steep"
+    mild = "Mild"
+
+class AccessRoadType(Enum):
+    rebuild = "Rebuild"
+    new = "New"
+
+class TransmissionType(Enum):
+    single = "Single"
+    double = "Double"
+
+class TransmissionTerrain(Enum):
+    desert = "Desert"
+    flat = "Flat"
+    farmland = "Farmland"
+    forested = "Forested"
+    rolling_hill = "Rolling Hill"
+    mountain = "Mountain"
+    wetland = "Wetland"
+    suburban = "Suburban"
+    urban = "Urban"
 
 class UsLocation(Enum):
     alabama = "Alabama"
@@ -176,6 +208,7 @@ class CostModelContext(BaseModel):
     penstock_dia_ft: NonNegativeFloat = 0
     penstock_length_ft: NonNegativeFloat = 0
     penstock_gross_head_ft: NonNegativeFloat = 0
+    max_gross_head_ft: NonNegativeFloat = 0
     draft_tube_dia_ft: NonNegativeFloat = 0
     draft_tube_length_ft: NonNegativeFloat = 0
     draft_tube_gross_head_ft: NonNegativeFloat = 0
@@ -184,17 +217,32 @@ class CostModelContext(BaseModel):
     tunneling_condition: TunnelingCondition = TunnelingCondition.average
     upper_tunnel_length_ft: NonNegativeFloat = 0
     adjusted_tunnel_dia_ft: NonNegativeFloat = 0
+    conveyance_length_ft: NonNegativeFloat = 0
     mean_gross_head_ft: NonNegativeFloat = 0
     tailrace_length_ft: NonNegativeFloat = 0
     powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
     powerstation_location: PowerstationLocation = PowerstationLocation.underground
+    pump_type: PumpType = PumpType.fixed
+    access_road_length_km: NonNegativeFloat = 0
+    access_road_type: AccessRoadType = AccessRoadType.new
+    access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
+    needs_highway_realignment: bool = True
+    mean_pump_discharge_cfs: NonNegativeFloat = 0
+    penstock_location: PenstockLocation = PenstockLocation.underground
     max_gen_power_mw: NonNegativeFloat = 0
+    mean_gen_power_mw: NonNegativeFloat = 0
     max_gen_net_head_ft: NonNegativeFloat = 0
     total_tunnel_cost: NonNegativeFloat = 0
     substation_voltage_kv: NonNegativeFloat = 0
+    transmission_distance_km: NonNegativeFloat = 0
+    transmission_voltage_kv: NonNegativeFloat = 0
+    transmission_type: TransmissionType = TransmissionType.double
+    transmission_terrain: TransmissionTerrain = TransmissionTerrain.mountain
     upper_res_hectares: NonNegativeFloat = 0
     lower_res_hectares: NonNegativeFloat = 0
+    acreage_to_purchase: NonNegativeFloat = 0
     land_acre_cost: NonNegativeFloat = 0
+    water_supply_cost: NonNegativeFloat = 0
 
 class CostModelComponent(BaseModel, abc.ABC):
     # Fields updated from PshFacility parent.
@@ -217,8 +265,12 @@ class BaseComponentOutput(BaseModel):
 class ResDamWaterwayOutput(BaseModel):
     upper_dam_spillway: NonNegativeFloat = 0
     upper_intake_outlet_vertical: NonNegativeFloat = 0
+    upper_intake_outlet_horizontal: NonNegativeFloat = 0
+    upper_reservoir_liner: NonNegativeFloat = 0
     lower_dam_spillway: NonNegativeFloat = 0
     lower_intake_outlet_horizontal: NonNegativeFloat = 0
+    lower_intake_outlet_vertical: NonNegativeFloat = 0
+    lower_reservoir_liner: NonNegativeFloat = 0
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -232,6 +284,8 @@ class WaterConductorsOutput(BaseModel):
     tailrace_tunnels: NonNegativeFloat = 0
     penstock_tunnels: NonNegativeFloat = 0
     draft_tube_tunnels: NonNegativeFloat = 0
+    surge_chamber: NonNegativeFloat = 0
+    surface_penstocks: NonNegativeFloat = 0
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -239,9 +293,11 @@ class WaterConductorsOutput(BaseModel):
     def __setitem__(self, item, value):
         setattr(self, item, value)
 
-class PowerplantOutput(BaseModel):
-    powerstation: NonNegativeFloat = 0
-    pump_turbine: NonNegativeFloat = 0
+class PowerstationOutput(BaseModel):
+    structure: NonNegativeFloat = 0
+    pump_turbines: NonNegativeFloat = 0
+    pump_motors: NonNegativeFloat = 0
+    generator_turbines: NonNegativeFloat = 0
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -250,7 +306,9 @@ class PowerplantOutput(BaseModel):
         setattr(self, item, value)
 
 class AccessOutput(BaseModel):
+    access_roads: NonNegativeFloat = 0
     access_tunnels: NonNegativeFloat = 0
+    highway_realignment: NonNegativeFloat = 0
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -267,8 +325,26 @@ class SwitchyardOutput(BaseModel):
     def __setitem__(self, item, value):
         setattr(self, item, value)
 
+class TransmissionNetwork(BaseModel):
+    transmission_lines: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class LandOutput(BaseModel):
     land: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
+class WaterSupplyOutput(BaseModel):
+    water_supply: NonNegativeFloat = 0
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -295,10 +371,12 @@ class CostModelOutput(BaseModel):
     component_costs: List[CostModelResult] = []
     reservoirs_dams_waterways: ResDamWaterwayOutput = ResDamWaterwayOutput()
     water_conductors: WaterConductorsOutput = WaterConductorsOutput()
-    powerplant_structure: PowerplantOutput = PowerplantOutput()
+    powerstation: PowerstationOutput = PowerstationOutput()
     roads_railways_bridges_access: AccessOutput = AccessOutput()
     switchyard: SwitchyardOutput = SwitchyardOutput()
+    transmission_network: TransmissionNetwork = TransmissionNetwork()
     land: LandOutput = LandOutput()
+    water: WaterSupplyOutput = WaterSupplyOutput()
     indirect_costs: IndirectCostOutput = IndirectCostOutput()
 
     def __getitem__(self, item):
@@ -360,6 +438,10 @@ class TunnelCostFactor(BaseModel):
 class WaterChannelSteelCostFactor(BaseModel):
     multiplier_a: float
     power_factor: float
+
+class SurfacePenstockCostFactor(BaseModel):
+    multiplier_a: float
+    power_factor: float
     
 class SwitchyardCostFactor(BaseModel):
     multiplier_a: float
@@ -368,7 +450,9 @@ class SwitchyardCostFactor(BaseModel):
     power_factor: float
     additional_cost: float
 
-    def get_unit_cost(self, num_units: PositiveFloat) -> NonNegativeFloat:
-        return self.multiplier_a * (
-            self.multiplier_b * num_units ** self.power_factor + self.multiplier_c * num_units - self.additional_cost
-        )
+class TransmissionLineCostFactor(BaseModel):
+    multiplier_a: float
+    multiplier_b: float
+    multiplier_c: float
+    power_factor: float
+    additional_cost: float

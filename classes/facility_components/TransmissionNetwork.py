@@ -1,8 +1,9 @@
 """
 PSH facility surge chamber component
 """
-from typing import List
+from typing import List, Union
 from functools import cached_property
+from collections import defaultdict
 from pydantic import (
     NonNegativeFloat,
     computed_field,
@@ -12,10 +13,19 @@ from psh_types.lca_types import (
     LcaComponent,
     EmissionsMultipliersPerEfficiency
 )
-from psh_types.cost_model_types import CostModelComponent, CostModelResult
+from psh_types.cost_model_types import (
+    CostModelComponent,
+    CostModelResult,
+    CsvQuery,
+    QueryItem,
+    TransmissionLineCostFactor,
+    TransmissionTerrain,
+    TransmissionType
+)
 from constants.conversions import (
     G_PER_KG,
     M_PER_KM,
+    KM_PER_MI
 )
 from constants.gwp_material import (
     SULFUR_HEXAFLUORIDE_GWP_KG,
@@ -31,8 +41,24 @@ CURVE_FIT_CONSTANT_B = 429.25
 CONCRETE_CONSTANT = 0.99
 STEEL_CONSTANT = 0.0254
 
+transmissionTerrainMultiplier = defaultdict()
+transmissionTerrainMultiplier[TransmissionTerrain.desert] = 1.05
+transmissionTerrainMultiplier[TransmissionTerrain.flat] = 1
+transmissionTerrainMultiplier[TransmissionTerrain.farmland] = 1
+transmissionTerrainMultiplier[TransmissionTerrain.forested] = 2.25
+transmissionTerrainMultiplier[TransmissionTerrain.rolling_hill] = 1.4
+transmissionTerrainMultiplier[TransmissionTerrain.mountain] = 1.75
+transmissionTerrainMultiplier[TransmissionTerrain.wetland] = 1.2
+transmissionTerrainMultiplier[TransmissionTerrain.suburban] = 1.27
+transmissionTerrainMultiplier[TransmissionTerrain.urban] = 1.59
+
+transmissionTypeMultiplier = defaultdict()
+transmissionTypeMultiplier[TransmissionType.single] = 1
+transmissionTypeMultiplier[TransmissionType.double] = 1.6005
+
 class TransmissionNetwork(LcaComponent, CostModelComponent):
     # Transmission network-specific properties
+    _cost_factor: Union[TransmissionLineCostFactor, None] = None
     emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()
 
     def get_material_gwp(self) -> List[LcaResult]:
@@ -64,7 +90,21 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
         """
         Function definition from abstract base class CostModelComponent
         """
-        # TODO: get this calculation
+        cost_factors_data = CsvQuery('transmission-line-unit-cost-factors')
+        matched_factors = cost_factors_data.fetch_matching_data([
+            QueryItem(column_name='transmission_voltage_kv_min', operand='<', compare_value=self.cost_model_context.transmission_voltage_kv),
+            QueryItem(column_name='transmission_voltage_kv_max', operand='>=', compare_value=self.cost_model_context.transmission_voltage_kv),
+        ])
+        if matched_factors == None:
+            raise Exception(f"Could find transmission line cost factor for {self.cost_model_context.transmission_voltage_kv}")
+        
+        self._cost_factor = TransmissionLineCostFactor.model_validate(matched_factors)
+        return [CostModelResult(
+            component_name="transmission_lines",
+            group_name="transmission_network",
+            quantity=self.cost_model_context.transmission_distance_km / KM_PER_MI,
+            base_unit_cost=self._unit_cost
+        )]
     
     @computed_field
     @cached_property
@@ -79,3 +119,21 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
     @cached_property
     def transmission_line_km(self) -> NonNegativeFloat:
         return self.lca_context.transmission_line_length / M_PER_KM
+    
+    @computed_field
+    @cached_property
+    def _unit_cost(self) -> NonNegativeFloat:
+        return (
+            self._cost_factor.multiplier_a * (
+                self._cost_factor.multiplier_b * 
+                self.cost_model_context.max_gen_power_mw ** 
+                self._cost_factor.power_factor + 
+                (
+                    self._cost_factor.multiplier_c * 
+                    self.cost_model_context.max_gen_power_mw + 
+                    self._cost_factor.additional_cost
+                )
+            ) * 
+            transmissionTerrainMultiplier[self.cost_model_context.transmission_terrain] * 
+            transmissionTypeMultiplier[self.cost_model_context.transmission_type]
+        )
