@@ -46,7 +46,7 @@
     "location": "United States",
     "powerstation_geology": "Adverse",
     "powerstation_location": "Underground",
-    "access_road_length_km": 5.81,
+    "access_tunnel_length_km": 5.81,
     "access_road_terrain": "Flat",
     "needs_highway_realignment": true,
     "access_road_type": "New",

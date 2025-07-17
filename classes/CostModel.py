@@ -29,7 +29,6 @@ from psh_types.cost_model_types import (
     PowerstationGeology,
     PowerstationLocation,
     PenstockLocation,
-    IntakeType,
     PumpType,
     AccessRoadType,
     AccessRoadTerrain,
@@ -54,9 +53,8 @@ class CostModel(PshFacility):
     powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
     powerstation_location: PowerstationLocation = PowerstationLocation.underground
     penstock_location: PenstockLocation = PenstockLocation.underground
-    intake_type: IntakeType = IntakeType.horizontal
     pump_type: PumpType = PumpType.fixed
-    access_road_length_km: NonNegativeFloat = 5.81
+    access_tunnel_length_km: NonNegativeFloat = 5.81
     access_road_type: AccessRoadType = AccessRoadType.new
     access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
     needs_highway_realignment: bool = True
@@ -132,7 +130,7 @@ class CostModel(PshFacility):
             powerstation_geology=self.powerstation_geology,
             powerstation_location=self.powerstation_location,
             pump_type=self.pump_type,
-            access_road_length_km=self.access_road_length_km,
+            access_tunnel_length_km=self.access_tunnel_length_km,
             access_road_type=self.access_road_type,
             access_road_terrain=self.access_road_terrain,
             needs_highway_realignment=self.needs_highway_realignment,

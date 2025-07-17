@@ -24,7 +24,7 @@ class TransportationAccess(CostModelComponent):
         results = [CostModelResult(
             component_name="access_roads",
             group_name="roads_railways_bridges_access",
-            quantity=self.cost_model_context.access_road_length_km / KM_PER_MI,
+            quantity=self.cost_model_context.access_tunnel_length_km / KM_PER_MI,
             base_unit_cost=accessRoadCostPerMile[self.cost_model_context.access_road_terrain][self.cost_model_context.access_road_type]
         )]
 
