@@ -60,7 +60,6 @@ class CostModel(PshFacility):
     epc_cost: NonNegativeFloat = 0.28
     developer_cost: NonNegativeFloat = 0.03
     overhead_profit: NonNegativeFloat = 0.07
-    transmission_distance_km: NonNegativeFloat = 21.72614
     transmission_voltage_kv: NonNegativeFloat = 500
     transmission_type: TransmissionType = TransmissionType.double
     transmission_terrain: TransmissionTerrain = TransmissionTerrain.mountain

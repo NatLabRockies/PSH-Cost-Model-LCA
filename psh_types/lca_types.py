@@ -155,7 +155,7 @@ class LcaContext(BaseModel):
     tailrace_length_ft: NonNegativeFloat
     penstock_length_ft: NonNegativeFloat
     penstock_dia_ft: NonNegativeFloat
-    transmission_line_length: NonNegativeFloat
+    transmission_distance_km: NonNegativeFloat
 
 class LcaComponent(BaseModel, abc.ABC):
     # Fields updated from PshFacility parent.

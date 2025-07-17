@@ -64,7 +64,6 @@ class LifeCycleAssessment(PshFacility):
     stored_elec_grid_mix: GridMix = Field(title="Stored Electricity Grid Mix", default=None, validate_default=True)
     round_trip_efficiency: RoundTripEfficiency = Field(title="Round Trip Efficiency", default=None, validate_default=True)
     plant_lifetime: PlantLifetime = Field(title="Plant Lifetime", default=None, validate_default=True)
-    transmission_line_length: NonNegativeFloat = Field(title="Transmission Line Length", default=None, gt=0, le=5000, validate_default=True)
 
     # Private variables.
     _emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()
@@ -102,7 +101,7 @@ class LifeCycleAssessment(PshFacility):
             penstock_length_ft=self.penstock_length_ft,
             penstock_dia_ft=self.penstock_dia_ft,
             annual_generation=self.annual_generation,
-            transmission_line_length=self.transmission_line_length,
+            transmission_distance_km=self.transmission_distance_km,
             # For headrace, use values from other fields
             upper_tunnel_length_ft=self.tailrace_length_ft,
             vertical_shaft_length_ft=self.mean_gross_head_ft,

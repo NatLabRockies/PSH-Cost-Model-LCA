@@ -78,7 +78,7 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
             lifecycle_phase='operations'
         ))
         results.append(LcaResult(
-            material_quantity=self.transmission_line_km, 
+            material_quantity=self.lca_context.transmission_distance_km, 
             gwp_per_unit=TRANSMISSION_NETWORK_GWP_KM, 
             material='transmission_network', 
             component='transmission_line', 

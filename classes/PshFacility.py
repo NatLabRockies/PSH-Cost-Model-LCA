@@ -47,6 +47,7 @@ class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
     horizontal_distance_m: PositiveFloat = Field(gt=0, le=5000)
     max_gross_head_m: PositiveFloat = Field(default=475.488)
+    transmission_distance_km: NonNegativeFloat = Field(default=21.72614)
     upper_reservoir: UpperReservoir
     lower_reservoir: LowerReservoir
 
