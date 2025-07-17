@@ -59,8 +59,8 @@ class DamMaterial(Enum):
     roller_compacted_concrete = "Roller-compacted concrete"
 
 class Dam(LcaComponent, CostModelComponent):
-    height: PositiveFloat
-    length: PositiveFloat
+    height_m: PositiveFloat
+    length_m: PositiveFloat
     material: DamMaterial
 
     def get_material_gwp(self) -> List[LcaResult]:
@@ -126,12 +126,12 @@ class Dam(LcaComponent, CostModelComponent):
     @computed_field
     @cached_property
     def height_ft(self) -> PositiveFloat:
-        return self.height * FT_PER_M
+        return self.height_m * FT_PER_M
     
     @computed_field
     @cached_property
     def length_ft(self) -> PositiveFloat:
-        return self.length * FT_PER_M
+        return self.length_m * FT_PER_M
 
     @computed_field
     @cached_property
@@ -237,5 +237,5 @@ class Dam(LcaComponent, CostModelComponent):
     @cached_property
     def _riprap_kg(self) -> NonNegativeFloat:
         # TODO: review thickness and height values? Should these be relative to more than just length?
-        riprap_m3 = RIPRAP_EST_THICKNESS_M * RIPRAP_EST_HEIGHT_M * self.length
+        riprap_m3 = RIPRAP_EST_THICKNESS_M * RIPRAP_EST_HEIGHT_M * self.length_m
         return riprap_m3 * KG_RIPRAP_PER_M3

@@ -105,9 +105,9 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: add the calculations for reservoir liner
 
     dam: Dam
-    volume: PositiveFloat
-    surface_area: PositiveFloat
-    elevation: PositiveFloat = Field(gt=0, le=15000)
+    volume_m3: PositiveFloat
+    surface_area_m2: PositiveFloat
+    elevation_m: PositiveFloat = Field(gt=0, le=15000)
     intake_type: IntakeType
     liner_material: LinerMaterial
 
@@ -153,7 +153,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         results.extend(self.dam.get_material_gwp())
 
         results.append(LcaResult(
-            material_quantity=self.volume, 
+            material_quantity=self.volume_m3, 
             gwp_per_unit=WATER_INITIAL_FILL_GWP_M3, 
             material='water_initial_fill', 
             component='system', 
@@ -231,22 +231,22 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def surface_area_sqft(self) -> float:
-        return self.surface_area / M2_PER_ACRE * FT2_PER_ACRE
+        return self.surface_area_m2 / M2_PER_ACRE * FT2_PER_ACRE
 
     @computed_field
     @cached_property
     def surface_area_hectares(self) -> float:
-        return self.surface_area * M2_PER_HECTARE
+        return self.surface_area_m2 * M2_PER_HECTARE
 
     @computed_field
     @cached_property
     def _intake_outlet_unit_cost(self) -> float:
-        return self.surface_area * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
+        return self.surface_area_m2 * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
 
     @computed_field
     @cached_property
     def _water_annual_refill_m3_year(self) -> float:
-        return self.surface_area * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
+        return self.surface_area_m2 * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
     
     @computed_field
     @cached_property
@@ -277,12 +277,12 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def _average_depth(self) -> float:
-        return self.volume / self.surface_area
+        return self.volume_m3 / self.surface_area_m2
     
     @computed_field
     @cached_property
     def _liner_kg(self) -> float:
-        surface_area_calc = math.sqrt(self.surface_area / math.pi)
+        surface_area_calc = math.sqrt(self.surface_area_m2 / math.pi)
         return LINER_MULTIPLIER_A * math.pi * math.pow(
             LINER_MULTIPLIER_B * (
                 math.pow(
@@ -300,7 +300,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def _emissions_kg_year(self) -> float:
-        return KG_GHG_PER_ACRE * (self.surface_area / M2_PER_ACRE)
+        return KG_GHG_PER_ACRE * (self.surface_area_m2 / M2_PER_ACRE)
     
     @computed_field
     @cached_property

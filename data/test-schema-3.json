@@ -4,35 +4,34 @@
         "Cost Model"
     ],
     "upper_reservoir": {
-        "volume": 23795098.84608,
-        "surface_area": 772949.6,
-        "elevation": 1044.5,
+        "volume_m3": 23795098.84608,
+        "surface_area_m2": 772949.6,
+        "elevation_m": 1044.5,
         "liner_material": "Geomembrane Single Liner",
         "intake_type": "Vertical",
         "dam": {
-            "height": 36.576,
-            "length": 396.24,
+            "height_m": 36.576,
+            "length_m": 396.24,
             "material": "Earthen"
         }
     },
     "lower_reservoir": {
         "intake_type": "Horizontal",
-        "volume": 24126904.8576,
-        "surface_area": 659637.6,
-        "elevation": "600",
+        "volume_m3": 24126904.8576,
+        "surface_area_m2": 659637.6,
+        "elevation_m": "600",
         "liner_material": "Geomembrane Single Liner",
         "dam": {
-            "height": 18.288,
-            "length": 335.28,
+            "height_m": 18.288,
+            "length_m": 335.28,
             "material": "Earthen"
         }
     },
-    "horizontal_distance": 3983,
+    "horizontal_distance_m": 3983,
     "max_gross_head_m": 475.488,
     "round_trip_efficiency": "85%",
     "stored_elec_grid_mix": "Midcase",
     "plant_lifetime": "80",
-    "transmission_line_length": 1000,
     "location": "United States",
     "powerstation_geology": "Adverse",
     "powerstation_location": "Underground",

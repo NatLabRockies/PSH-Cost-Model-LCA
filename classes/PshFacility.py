@@ -45,7 +45,7 @@ from constants.psh_constants import *
 
 class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
-    horizontal_distance: PositiveFloat = Field(gt=0, le=5000)
+    horizontal_distance_m: PositiveFloat = Field(gt=0, le=5000)
     max_gross_head_m: PositiveFloat = Field(default=475.488)
     upper_reservoir: UpperReservoir
     lower_reservoir: LowerReservoir
@@ -102,7 +102,7 @@ class PshFacility(BaseModel):
         """
         Ensure the upper reservoir has a higher elevation than the lower reservoir
         """
-        if self.upper_reservoir.elevation < self.lower_reservoir.elevation:
+        if self.upper_reservoir.elevation_m < self.lower_reservoir.elevation_m:
             raise ValueError("The elevation of the upper reservoir must be greater than the lower reservoir")
         return self
     
@@ -113,7 +113,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def active_storage_acft(self) -> NonNegativeFloat:
-        min_res_vol_m3 = min([self.upper_reservoir.volume, self.lower_reservoir.volume])
+        min_res_vol_m3 = min([self.upper_reservoir.volume_m3, self.lower_reservoir.volume_m3])
         return min_res_vol_m3 * M3_PER_ACRE_FT * RES_ACTIVE_STORAGE_PERCENT
     
     @computed_field
@@ -149,12 +149,12 @@ class PshFacility(BaseModel):
     @cached_property
     def tailrace_length_ft(self) -> NonNegativeFloat:
         # TODO: what are 0.25, 200 and 0.5 in this case? Move to constants.
-        return (self.horizontal_distance * FT_PER_M - (self.max_gross_head_ft * 0.25 + 200)) * 0.5
+        return (self.horizontal_distance_m * FT_PER_M - (self.max_gross_head_ft * 0.25 + 200)) * 0.5
     
     @computed_field
     @cached_property
     def conveyance_length_ft(self) -> NonNegativeFloat:
-        return self.mean_gross_head_ft + (self.horizontal_distance * FT_PER_M)
+        return self.mean_gross_head_ft + (self.horizontal_distance_m * FT_PER_M)
     
     @computed_field
     @cached_property
@@ -170,7 +170,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def surge_chamber_is_needed(self) -> NonNegativeFloat:
-        l_h_ratio = 1 + (self.horizontal_distance * FT_PER_M) / self.mean_gross_head_ft
+        l_h_ratio = 1 + (self.horizontal_distance_m * FT_PER_M) / self.mean_gross_head_ft
         return True if l_h_ratio > LENGTH_HEIGHT_RATIO_MAX else False
     
     @computed_field
@@ -178,8 +178,8 @@ class PshFacility(BaseModel):
     def penstock_gross_head_ft(self) -> NonNegativeFloat:
         # TODO: what is 0.3 here?
         return (
-            (self.upper_reservoir.elevation + 0.3 * self.upper_reservoir.dam.height) - 
-            (self.lower_reservoir.elevation)
+            (self.upper_reservoir.elevation_m + 0.3 * self.upper_reservoir.dam.height_m) - 
+            (self.lower_reservoir.elevation_m)
         ) * FT_PER_M
 
     @computed_field
