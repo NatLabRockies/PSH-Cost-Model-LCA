@@ -6,6 +6,7 @@ from typing import List, Union, Optional
 from pydantic import (
     PositiveFloat,
     NonNegativeFloat,
+    field_validator
 )
 from classes.PshFacility import PshFacility
 from classes.facility_components.WaterChannelSteel import DraftTube
@@ -36,7 +37,16 @@ from psh_types.cost_model_types import (
     TransmissionTerrain,
     TunnelingCondition
 )
-from constants.psh_constants import HIGHWAY_REALIGNMENT_PERCENT
+from constants.psh_constants import (
+    MOB_DEMOB,
+    MATERIAL_EQUIPMENT,
+    SALES_TAX,
+    CONTINGENCY,
+    EPC_COST,
+    DEVELOPER_COST,
+    OVERHEAD_PROFIT,
+    HIGHWAY_REALIGNMENT_PERCENT
+)
 
 class CostModel(PshFacility):
     # Cost model-specific fields.
@@ -54,17 +64,19 @@ class CostModel(PshFacility):
     acreage_to_purchase: NonNegativeFloat = 2185
     needs_water_supply: bool = True
     water_supply_cost: NonNegativeFloat = 200
-    moab_demoab: NonNegativeFloat = 0.05
-    sales_tax: NonNegativeFloat = 0.06
-    contingency: NonNegativeFloat = 0.33
-    epc_cost: NonNegativeFloat = 0.28
-    developer_cost: NonNegativeFloat = 0.03
-    overhead_profit: NonNegativeFloat = 0.07
     transmission_voltage_kv: NonNegativeFloat = 500
     transmission_type: TransmissionType = TransmissionType.double
     transmission_terrain: TransmissionTerrain = TransmissionTerrain.mountain
     substation_voltage_kv: PositiveFloat = 500
     land_acre_cost: Optional[NonNegativeFloat] = None
+    use_inflation_factor: bool = True
+    mob_demob: NonNegativeFloat = MOB_DEMOB
+    material_equipment: NonNegativeFloat = MATERIAL_EQUIPMENT
+    sales_tax: NonNegativeFloat = SALES_TAX
+    contingency: NonNegativeFloat = CONTINGENCY
+    epc_cost: NonNegativeFloat = EPC_COST
+    developer_cost: NonNegativeFloat = DEVELOPER_COST
+    overhead_profit: NonNegativeFloat = OVERHEAD_PROFIT
 
     # Cost model-only components.
     draft_tube: DraftTube = DraftTube()
@@ -89,6 +101,10 @@ class CostModel(PshFacility):
         self._load_location_factor()
         return super().model_post_init(__context)
     
+    @field_validator('mob_demob', 'material_equipment', 'sales_tax', 'contingency', 'epc_cost', 'developer_cost', 'overhead_profit', mode='before')
+    def convert_percentage(cls, to_convert) -> float:
+        return to_convert / 100
+
     def get_results(self):
         self._calculate_facility_costs()
         return self._raw_output.model_dump_json()
@@ -234,7 +250,7 @@ class CostModel(PshFacility):
             cost_factors = CostFactor(**matched_factors)
             # TODO: do we use equipment cost from location factor?
             result.location_factor = self._location_factor.material_cost / 100
-            result.inflation_factor = cost_factors.inflation_factor
+            result.inflation_factor = cost_factors.inflation_factor if self.use_inflation_factor else 1
             result.market_adjustment_factor = cost_factors.market_adjustment_factor
 
             # Add to results.
@@ -287,23 +303,23 @@ class CostModel(PshFacility):
         # Calculate each indirect cost and add to total.
         initial_total = self._raw_output.total
 
-        moab_demoab_result = CostModelResult(
-            component_name="moab_demoab",
+        mob_demob_result = CostModelResult(
+            component_name="mob_demob",
             group_name="indirect_costs",
-            quantity=self.moab_demoab,
+            quantity=self.mob_demob,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,
             market_adjustment_factor=1
         )
-        self._add_component_cost_to_output(moab_demoab_result)
-        self._add_to_total_cost(moab_demoab_result.total_component_cost)
-        self._raw_output.component_costs.append(moab_demoab_result)
+        self._add_component_cost_to_output(mob_demob_result)
+        self._add_to_total_cost(mob_demob_result.total_component_cost)
+        self._raw_output.component_costs.append(mob_demob_result)
 
         sales_tax_result = CostModelResult(
             component_name="sales_tax",
             group_name="indirect_costs",
-            quantity=self.sales_tax,
+            quantity=self.sales_tax * self.material_equipment,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,
@@ -329,7 +345,7 @@ class CostModel(PshFacility):
         epc_cost_result = CostModelResult(
             component_name="epc_cost",
             group_name="indirect_costs",
-            quantity=self.epc_cost,
+            quantity=self.epc_cost * self.material_equipment,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,
@@ -355,7 +371,7 @@ class CostModel(PshFacility):
         overhead_profit_result = CostModelResult(
             component_name="overhead_profit",
             group_name="indirect_costs",
-            quantity=self.overhead_profit,
+            quantity=self.overhead_profit * self.material_equipment,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,

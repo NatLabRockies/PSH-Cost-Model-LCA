@@ -217,7 +217,7 @@ class LifeCycleAssessment(PshFacility):
         results: List[LcaResult] = []
 
         # Material: diesel
-        diesel_l = CURVE_FIT_CONSTANT * self.upper_reservoir.volume + CURVE_FIT_CONSTANT * self.lower_reservoir.volume
+        diesel_l = CURVE_FIT_CONSTANT * self.upper_reservoir.volume_m3 + CURVE_FIT_CONSTANT * self.lower_reservoir.volume_m3
         results.append(LcaResult(
             material_quantity=(diesel_l + ADDITIONAL_EST_VOLUME), 
             gwp_per_unit=DIESEL_GWP_L, 

@@ -1,6 +1,7 @@
 {
     "name": "My Facility",
     "model_types": [
+        "Life Cycle Assessment",
         "Cost Model"
     ],
     "upper_reservoir": {
@@ -29,6 +30,16 @@
     },
     "horizontal_distance_m": 3983,
     "max_gross_head_m": 475.488,
+    "generation_time_hrs": 18.5,
+    "active_storage": 85,
+    "pump_time_ratio": 1.2,
+    "hmin_hmax": 0.7,
+    "hazen_williams_c": 90,
+    "p_t_efficiency": 88,
+    "max_tunnel_velocity_mps": 7.01,
+    "max_tunnel_diameter_m": 10.668,
+    "max_unit_capacity_mw": 350,
+    "min_num_units": 2,
     "round_trip_efficiency": "85%",
     "stored_elec_grid_mix": "Midcase",
     "plant_lifetime": "80",
@@ -47,11 +58,13 @@
     "transmission_terrain": "Mountain",
     "needs_water_supply": false,
     "water_supply_cost": 200,
-    "moab_demoab": 0.05,
-    "sales_tax": 0.06,
-    "contingency": 0.33,
-    "epc_cost": 0.25,
-    "developer_cost": 0.03,
-    "overhead_profit": 0.07,
+    "use_inflaction_factor": true,
+    "mob_demob": 5,
+    "material_equipment": 100,
+    "sales_tax": 6,
+    "contingency": 33,
+    "epc_cost": 28,
+    "developer_cost": 3,
+    "overhead_profit": 7,
     "id": "d3cf34b8-792b-414d-8cc2-f010b7f7caf9"
 }

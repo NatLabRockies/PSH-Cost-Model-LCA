@@ -353,7 +353,7 @@ class WaterSupplyOutput(BaseModel):
         setattr(self, item, value)
 
 class IndirectCostOutput(BaseModel):
-    moab_demoab: NonNegativeFloat = 0
+    mob_demob: NonNegativeFloat = 0
     sales_tax: NonNegativeFloat = 0
     contingency: NonNegativeFloat = 0
     epc_cost: NonNegativeFloat = 0

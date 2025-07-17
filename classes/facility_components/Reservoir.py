@@ -191,7 +191,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
             results.append(LcaResult(
                 material_quantity=self._liner_kg, 
                 gwp_per_unit=self.gwp_per_liner_material[self.liner_material], 
-                material=self.liner_material.value, 
+                material=self.liner_material.name.replace('_single', '').replace('_double', ''), 
                 component='reservoirs', 
                 lifecycle_phase='construction_materials'
             ))
