@@ -129,7 +129,8 @@ def main():
 
         if (args.getDetails):
             facility = PshFacility.model_validate(project_inputs)
-            printOutput(facility.get_basic_details())
+            results['Facility Details'] = facility.get_basic_details()
+            printOutput(results)
             return
 
         if ModelType.lca.value in project_inputs['model_types']:
@@ -140,6 +141,7 @@ def main():
             cost_model = CostModel.model_validate(project_inputs, context={})
             results[ModelType.cost_model.value] = json.loads(cost_model.get_results())
 
+        results['Facility Details'] = facility.get_basic_details()
         printOutput(results)
         # if ModelType.lca in psh_facility.model_types:
         #     output = run_lca(psh_facility)
