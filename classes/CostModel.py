@@ -101,7 +101,7 @@ class CostModel(PshFacility):
     
     @field_validator('mob_demob', 'material_equipment', 'sales_tax', 'contingency', 'epc_cost', 'developer_cost', 'overhead_profit', mode='before')
     def convert_percentage(cls, to_convert) -> float:
-        return to_convert / 100
+        return float(to_convert) / 100
 
     def get_results(self):
         self._calculate_facility_costs()

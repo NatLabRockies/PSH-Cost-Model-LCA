@@ -50,8 +50,8 @@ class PshFacility(BaseModel):
     max_gross_head_m: PositiveFloat = Field(default=475.488)
     transmission_distance_km: NonNegativeFloat = Field(default=21.72614)
     generation_time_hrs: NonNegativeFloat = Field(default=GENERATION_TIME_HRS)
-    round_trip_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: x / 100)] = ROUND_TRIP_EFFICIENCY
-    active_storage: Annotated[NonNegativeFloat, BeforeValidator(lambda x: x / 100)] = RES_ACTIVE_STORAGE
+    round_trip_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = ROUND_TRIP_EFFICIENCY
+    active_storage: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = RES_ACTIVE_STORAGE
     pump_time_ratio: NonNegativeFloat = PUMP_TIME_RATIO
     hmin_hmax: NonNegativeFloat = HMIN_HMAX
     hazen_williams_c: NonNegativeFloat = HAZEN_WILLIAMS_C
