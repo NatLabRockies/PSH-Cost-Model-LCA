@@ -95,10 +95,7 @@ class PshFacility(BaseModel):
         Get the basic facility details displayed to end user.
         """
         return {
-            'Facility Details': {
-                'mean_gen_power_mw': self.mean_gen_power_mw,
-                'pt_effiency': self.p_t_efficiency,
-            }
+            'mean_gen_power_mw': self.mean_gen_power_mw,
         }
 
     @field_validator('model_types', mode='after')
