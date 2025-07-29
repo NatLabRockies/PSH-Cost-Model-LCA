@@ -40,6 +40,7 @@ def main():
     output_group = parser.add_mutually_exclusive_group(required=True)
     output_group.add_argument('-o', '--output-file', dest='outputFile', help='The file location for the output data')
     output_group.add_argument('-p', '--print-to-screen', dest='shouldPrintToScreen', help='Print the output to the screen', action='store_true')
+    parser.add_argument('-g', '--get-details', dest='getDetails', help='Get basic facility details without processing models', default=False, action=argparse.BooleanOptionalAction)
     args = parser.parse_args()
 
     output_file_path = args.outputFile
@@ -125,6 +126,11 @@ def main():
         # lca.get_results()
         # cost_model = CostModel.model_validate(project_inputs, context={})
         # cost_model.get_results()
+
+        if (args.getDetails):
+            facility = PshFacility.model_validate(project_inputs)
+            printOutput(facility.get_basic_details())
+            return
 
         if ModelType.lca.value in project_inputs['model_types']:
             lca = LifeCycleAssessment.model_validate(project_inputs, context={})

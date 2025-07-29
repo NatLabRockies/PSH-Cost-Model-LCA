@@ -65,7 +65,7 @@ class Turbine(LcaComponent):
             gwp_per_unit=(
                 LUBRICATING_OIL_GWP_KG * 
                 float(self.lca_context.plant_lifetime.value) * 
-                self.emissions_multiplier_per_efficiency[self.lca_context.round_trip_efficiency]
+                self.emissions_multiplier_per_efficiency[self.lca_context.efficiency_group]
             ), 
             material='lubricating_oil', 
             component='pump_turbine', 
@@ -103,10 +103,8 @@ class Turbine(LcaComponent):
     @computed_field
     @cached_property
     def lubricating_oil_kg_year(self) -> NonNegativeFloat:
-        round_trip_percent = float(self.lca_context.round_trip_efficiency.value.strip('%')) * 0.01
         return (
             TURBINE_OIL_CONSTANT * 
-            # (self.lca_context.annual_generation / self.lca_context.round_trip_efficiency.value) / 
-            (self.lca_context.annual_generation / round_trip_percent) / 
+            (self.lca_context.annual_generation / self.lca_context.round_trip_efficiency) / 
             G_PER_KG
         )

@@ -4,6 +4,7 @@ Constant values that are used across various calculations in the PSH model.
 Usage: from constants.psh_constants import CONSTANT_NAME
 '''
 RES_ACTIVE_STORAGE = 85
+ROUND_TRIP_EFFICIENCY = 85
 HAZEN_WILLIAMS_C = 90
 P_T_EFFICIENCY = 88
 MAX_TUNNEL_VELOCITY_MPS = 7.01

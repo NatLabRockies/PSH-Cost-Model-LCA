@@ -115,7 +115,6 @@ class CostModel(PshFacility):
         cost_model_context = CostModelContext(
             penstock_dia_ft=self.penstock_dia_ft,
             penstock_length_ft=self.penstock_length_ft,
-            penstock_gross_head_ft=self.penstock_gross_head_ft,
             max_gross_head_ft=self.max_gross_head_ft,
             draft_tube_dia_ft=self.draft_tube_dia_ft,
             draft_tube_length_ft=self.draft_tube_length_ft,

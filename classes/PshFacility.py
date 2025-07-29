@@ -50,11 +50,11 @@ class PshFacility(BaseModel):
     max_gross_head_m: PositiveFloat = Field(default=475.488)
     transmission_distance_km: NonNegativeFloat = Field(default=21.72614)
     generation_time_hrs: NonNegativeFloat = Field(default=GENERATION_TIME_HRS)
+    round_trip_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: x / 100)] = ROUND_TRIP_EFFICIENCY
     active_storage: Annotated[NonNegativeFloat, BeforeValidator(lambda x: x / 100)] = RES_ACTIVE_STORAGE
     pump_time_ratio: NonNegativeFloat = PUMP_TIME_RATIO
     hmin_hmax: NonNegativeFloat = HMIN_HMAX
     hazen_williams_c: NonNegativeFloat = HAZEN_WILLIAMS_C
-    p_t_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: x / 100)] = P_T_EFFICIENCY
     max_tunnel_velocity_mps: NonNegativeFloat = MAX_TUNNEL_VELOCITY_MPS
     max_tunnel_diameter_m: NonNegativeFloat = MAX_TUNNEL_DIA_M
     max_unit_capacity_mw: NonNegativeFloat = MAX_UNIT_CAPACITY_MW
@@ -89,6 +89,17 @@ class PshFacility(BaseModel):
             num_tunnels = math.ceil(num_units / MAX_NUM_TUNNELS)
         self.num_tunnels = num_tunnels
         return super().model_post_init(__context)
+    
+    def get_basic_details(self):
+        """
+        Get the basic facility details displayed to end user.
+        """
+        return {
+            'Facility Details': {
+                'mean_gen_power_mw': self.mean_gen_power_mw,
+                'pt_effiency': self.p_t_efficiency,
+            }
+        }
 
     @field_validator('model_types', mode='after')
     def add_model_type_context(cls, model_types: Set[ModelType], info: ValidationInfo) -> Set[ModelType]:
@@ -100,15 +111,6 @@ class PshFacility(BaseModel):
         if info.context is not None:
             info.context.update({'model_types': model_types})
         return model_types
-
-    @model_validator(mode='after')
-    def check_reservoir_elevations(self):
-        """
-        Ensure the upper reservoir has a higher elevation than the lower reservoir
-        """
-        if self.upper_reservoir.elevation_m < self.lower_reservoir.elevation_m:
-            raise ValueError("The elevation of the upper reservoir must be greater than the lower reservoir")
-        return self
     
 
     @computed_field
@@ -122,6 +124,11 @@ class PshFacility(BaseModel):
     # Skipped fields
     # TODO: review this to see if they are needed
     # min_gen_discharge_cfs
+
+    @computed_field
+    @cached_property
+    def p_t_efficiency(self) -> NonNegativeFloat:
+        return math.sqrt(self.round_trip_efficiency)
 
     @computed_field
     @cached_property
@@ -200,15 +207,6 @@ class PshFacility(BaseModel):
     def surge_chamber_is_needed(self) -> NonNegativeFloat:
         l_h_ratio = 1 + (self.horizontal_distance_m * FT_PER_M) / self.mean_gross_head_ft
         return True if l_h_ratio > LENGTH_HEIGHT_RATIO_MAX else False
-    
-    @computed_field
-    @cached_property
-    def penstock_gross_head_ft(self) -> NonNegativeFloat:
-        # TODO: what is 0.3 here?
-        return (
-            (self.upper_reservoir.elevation_m + 0.3 * self.upper_reservoir.dam.height_m) - 
-            (self.lower_reservoir.elevation_m)
-        ) * FT_PER_M
 
     @computed_field
     @cached_property

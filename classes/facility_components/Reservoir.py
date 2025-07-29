@@ -4,14 +4,11 @@ PSH facility reservoir component with functions to compute LCA and cost model.
 import math, abc
 from enum import Enum
 from functools import cached_property
-from typing import Optional, ClassVar, Dict, List, Union
+from typing import ClassVar, Dict, List, Union
 from collections import defaultdict
 from pydantic import (
     PositiveFloat,
-    Field,
-    field_validator,
     computed_field,
-    ValidationInfo,
 )
 from classes.facility_components.Dam import Dam
 from psh_types.gen_psh_types import ModelType
@@ -107,7 +104,6 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     dam: Dam
     volume_m3: PositiveFloat
     surface_area_m2: PositiveFloat
-    elevation_m: PositiveFloat = Field(gt=0, le=15000)
     intake_type: IntakeType
     liner_material: LinerMaterial
 
@@ -172,7 +168,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
             material_quantity=self._emissions_kg_year, 
             gwp_per_unit=(
                 float(self.lca_context.plant_lifetime.value) * 
-                self.emissions_multiplier_per_efficiency[self.lca_context.round_trip_efficiency]
+                self.emissions_multiplier_per_efficiency[self.lca_context.efficiency_group]
             ), 
             material='greenhouse_gas_emissions', 
             component='reservoirs', 
@@ -202,15 +198,6 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         results.append(self.get_intake_outlet_costs())
         results.append(self.get_liner_cost())
         return results
-
-    # @field_validator('liner_material', mode='after')
-    # def validate_liner_material(cls, liner_material: str, info: ValidationInfo) -> str:
-    #     """
-    #     Validate that the liner material is present for LCA calculations.
-    #     """
-    #     if info.context and ModelType.lca in info.context.get('model_types', []) and liner_material == None:
-    #         raise PydanticCustomError("missing", "The reservoir liner material is required for the LCA model")
-    #     return liner_material
 
     """
     Private computed fields used by ghg_per_material() and get_component_costs()

@@ -7,7 +7,6 @@
     "upper_reservoir": {
         "volume_m3": 23795098.84608,
         "surface_area_m2": 772949.6,
-        "elevation_m": 1044.5,
         "liner_material": "Geomembrane Single Liner",
         "intake_type": "Vertical",
         "dam": {
@@ -20,7 +19,6 @@
         "intake_type": "Horizontal",
         "volume_m3": 24126904.8576,
         "surface_area_m2": 659637.6,
-        "elevation_m": "600",
         "liner_material": "Geomembrane Single Liner",
         "dam": {
             "height_m": 18.288,
@@ -35,12 +33,11 @@
     "pump_time_ratio": 1.2,
     "hmin_hmax": 0.7,
     "hazen_williams_c": 90,
-    "p_t_efficiency": 88,
     "max_tunnel_velocity_mps": 7.01,
     "max_tunnel_diameter_m": 10.668,
     "max_unit_capacity_mw": 350,
     "min_num_units": 2,
-    "round_trip_efficiency": "85%",
+    "round_trip_efficiency": 85,
     "stored_elec_grid_mix": "Midcase",
     "plant_lifetime": "80",
     "location": "United States",

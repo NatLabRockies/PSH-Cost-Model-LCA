@@ -2,9 +2,10 @@
 Class for running a Lifecycle Assessment for a pump storage hydropower facility
 """
 from typing import List
+from functools import cached_property
 from pydantic import (
     PositiveFloat,
-    NonNegativeFloat,
+    computed_field,
     Field
 )
 from classes.PshFacility import PshFacility
@@ -13,7 +14,7 @@ from psh_types.lca_types import (
     LcaResult,
     LcaOutput,
     GridMix,
-    RoundTripEfficiency,
+    RoundTripEfficiencyGroup,
     PlantLifetime,
     LcaTransportQuantities,
     LcaMaterialTransportMethods,
@@ -62,7 +63,6 @@ class LifeCycleAssessment(PshFacility):
 
     # LCA-specific required fields.
     stored_elec_grid_mix: GridMix = Field(title="Stored Electricity Grid Mix", default=None, validate_default=True)
-    round_trip_efficiency: RoundTripEfficiency = Field(title="Round Trip Efficiency", default=None, validate_default=True)
     plant_lifetime: PlantLifetime = Field(title="Plant Lifetime", default=None, validate_default=True)
 
     # Private variables.
@@ -84,6 +84,18 @@ class LifeCycleAssessment(PshFacility):
         # TODO: create table output
         return self._raw_output.model_dump_json()
     
+    @computed_field
+    @cached_property
+    def efficiency_group(self) -> float:
+        if (self.round_trip_efficiency > 0.724 and self.round_trip_efficiency <= 0.774):
+            return RoundTripEfficiencyGroup.seventy_five_percent
+        elif (self.round_trip_efficiency > 0.774 and self.round_trip_efficiency <= 0.824):
+            return RoundTripEfficiencyGroup.eighty_percent
+        elif (self.round_trip_efficiency > 0.824):
+            return RoundTripEfficiencyGroup.eighty_five_percent
+
+        return RoundTripEfficiencyGroup.seventy_percent
+    
     def _set_component_context(self) -> None:
         """
         Set the LCA-specific context for child components.
@@ -93,6 +105,7 @@ class LifeCycleAssessment(PshFacility):
             plant_lifetime=self.plant_lifetime,
             stored_elec_grid_mix=self.stored_elec_grid_mix,
             round_trip_efficiency=self.round_trip_efficiency,
+            efficiency_group=self.efficiency_group,
             num_units=self.num_units,
             num_tunnels=self.num_tunnels,
             unit_rating_mw=self.unit_rating_mw,
@@ -253,16 +266,14 @@ class LifeCycleAssessment(PshFacility):
         ))
 
         # Stored electricity (annual)
-        # TODO: find a better way to convert to float
-        round_trip_percent = float(self.round_trip_efficiency.value.strip('%')) * 0.01
-        electricity_stored_kwh_year = (self.annual_generation / round_trip_percent) * KWH_PER_GWH
+        electricity_stored_kwh_year = (self.annual_generation / self.round_trip_efficiency) * KWH_PER_GWH
         gwp_per_kwh = gwpPerGrixMix[self.plant_lifetime][self.stored_elec_grid_mix]
         results.append(LcaResult(
             material_quantity= electricity_stored_kwh_year, 
             gwp_per_unit=(
                 gwp_per_kwh * 
                 float(self.plant_lifetime.value) * 
-                self._emissions_multiplier_per_efficiency[self.round_trip_efficiency]
+                self._emissions_multiplier_per_efficiency[self.efficiency_group]
             ), 
             material='stored_electricity', 
             component='system', 

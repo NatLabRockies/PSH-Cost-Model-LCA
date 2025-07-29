@@ -207,7 +207,6 @@ class CostModelResult(BaseModel):
 class CostModelContext(BaseModel):
     penstock_dia_ft: NonNegativeFloat = 0
     penstock_length_ft: NonNegativeFloat = 0
-    penstock_gross_head_ft: NonNegativeFloat = 0
     max_gross_head_ft: NonNegativeFloat = 0
     draft_tube_dia_ft: NonNegativeFloat = 0
     draft_tube_length_ft: NonNegativeFloat = 0

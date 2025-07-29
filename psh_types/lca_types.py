@@ -31,7 +31,7 @@ class GridMix(Enum):
     zero_by_35 = "0 by 2035"
     zero_by_50 = "0 by 2050"
 
-class RoundTripEfficiency(Enum):
+class RoundTripEfficiencyGroup(Enum):
     seventy_percent = "70%"
     seventy_five_percent = "75%"
     eighty_percent = "80%"
@@ -144,7 +144,8 @@ class LcaResult(BaseModel):
 class LcaContext(BaseModel):
     plant_lifetime: PlantLifetime
     stored_elec_grid_mix: GridMix
-    round_trip_efficiency: RoundTripEfficiency
+    round_trip_efficiency: NonNegativeFloat
+    efficiency_group: RoundTripEfficiencyGroup
     annual_generation: NonNegativeFloat
     num_units: PositiveInt
     num_tunnels: PositiveInt
@@ -202,11 +203,11 @@ class LcaTransportQuantities(RootModel):
         return self.root[item]
     
 class EmissionsMultipliersPerEfficiency(RootModel):
-    root: Dict[RoundTripEfficiency, float] = {
-        RoundTripEfficiency.seventy_percent: EFFICIENCY_70_PERCENT_MULTIPLIER,
-        RoundTripEfficiency.seventy_five_percent: EFFICIENCY_75_PERCENT_MULTIPLIER,
-        RoundTripEfficiency.eighty_percent: EFFICIENCY_80_PERCENT_MULTIPLIER,
-        RoundTripEfficiency.eighty_five_percent: EFFICIENCY_85_PERCENT_MULTIPLIER,
+    root: Dict[RoundTripEfficiencyGroup, float] = {
+        RoundTripEfficiencyGroup.seventy_percent: EFFICIENCY_70_PERCENT_MULTIPLIER,
+        RoundTripEfficiencyGroup.seventy_five_percent: EFFICIENCY_75_PERCENT_MULTIPLIER,
+        RoundTripEfficiencyGroup.eighty_percent: EFFICIENCY_80_PERCENT_MULTIPLIER,
+        RoundTripEfficiencyGroup.eighty_five_percent: EFFICIENCY_85_PERCENT_MULTIPLIER,
     }
 
     def __iter__(self):
