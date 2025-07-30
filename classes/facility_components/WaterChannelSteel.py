@@ -82,6 +82,7 @@ class Penstock(LcaComponent, WaterChannelSteel):
             component_name="penstock_tunnels",
             group_name="water_conductors",
             quantity=self.cost_model_context.penstock_length_ft,
+            units="ft",
             base_unit_cost=self._unit_cost
         )]
 
@@ -100,6 +101,7 @@ class Penstock(LcaComponent, WaterChannelSteel):
                 component_name="surface_penstocks",
                 group_name="water_conductors",
                 quantity=surface_penstock_length_ft,
+                units="ft",
                 base_unit_cost=sp_unit_cost
             ))
 
@@ -131,5 +133,6 @@ class DraftTube(WaterChannelSteel):
             component_name="draft_tube_tunnels",
             group_name="water_conductors",
             quantity=self.cost_model_context.draft_tube_length_ft,
+            units="ft",
             base_unit_cost=self._unit_cost
         )]

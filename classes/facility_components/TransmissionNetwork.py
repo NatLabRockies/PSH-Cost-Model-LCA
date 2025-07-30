@@ -103,6 +103,7 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
             component_name="transmission_lines",
             group_name="transmission_network",
             quantity=self.cost_model_context.transmission_distance_km / KM_PER_MI,
+            units="mi",
             base_unit_cost=self._unit_cost
         )]
     

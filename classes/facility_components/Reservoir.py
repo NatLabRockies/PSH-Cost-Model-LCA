@@ -319,6 +319,7 @@ class UpperReservoir(Reservoir):
             component_name="upper_reservoir_liner",
             group_name="reservoirs_dams_waterways",
             quantity=self.surface_area_sqft,
+            units="Sq.Ft.",
             base_unit_cost=self.liner_base_unit_cost
         )
     
@@ -346,6 +347,7 @@ class LowerReservoir(Reservoir):
             component_name="lower_reservoir_liner",
             group_name="reservoirs_dams_waterways",
             quantity=self.surface_area_sqft,
+            units="Sq.Ft",
             base_unit_cost=self.liner_base_unit_cost
         )
     

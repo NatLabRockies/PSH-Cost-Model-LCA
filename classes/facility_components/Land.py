@@ -18,6 +18,7 @@ class Land(CostModelComponent):
             component_name="land",
             group_name="land",
             quantity=self._qty_acres,
+            units="acres",
             base_unit_cost=self.cost_model_context.land_acre_cost
         )]
     

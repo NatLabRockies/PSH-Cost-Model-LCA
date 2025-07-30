@@ -140,6 +140,7 @@ class Headrace(WaterChannelConcrete):
                 component_name="vertical_shafts",
                 group_name="water_conductors",
                 quantity=self.cost_model_context.num_tunnels * self.cost_model_context.mean_gross_head_ft,
+                units="ft",
                 base_unit_cost=self._vertical_shaft_unit_cost
             )
         ]
@@ -150,6 +151,7 @@ class Headrace(WaterChannelConcrete):
             component_name="high_low_pressure_tunnels",
             group_name="water_conductors",
             quantity=self.tunnel_length_ft,
+            units="ft",
             base_unit_cost=self._tunnel_unit_cost
         ))
         return results
@@ -177,5 +179,6 @@ class Tailrace(WaterChannelConcrete):
             component_name="tailrace_tunnels",
             group_name="water_conductors",
             quantity=self.tunnel_length_ft,
+            units="ft",
             base_unit_cost=self._tunnel_unit_cost
         )]

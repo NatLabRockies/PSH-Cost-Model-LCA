@@ -14,5 +14,6 @@ class WaterSupply(CostModelComponent):
             component_name="water_supply",
             group_name="water",
             quantity=self.cost_model_context.max_gen_power_mw * KW_PER_MW,
+            units="kW",
             base_unit_cost=self.cost_model_context.water_supply_cost
         )]

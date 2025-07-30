@@ -44,6 +44,7 @@ class Powerstation(CostModelComponent):
             component_name="structure",
             group_name="powerstation",
             quantity=max_gen_power_kw,
+            units="kW",
             base_unit_cost=self._powerstation_unit_cost
         ))
 
@@ -53,6 +54,7 @@ class Powerstation(CostModelComponent):
             component_name="pump_turbines",
             group_name="powerstation",
             quantity=max_gen_power_kw,
+            units="kW",
             base_unit_cost=self._pump_turbine_unit_cost
         ))
 
@@ -94,6 +96,7 @@ class Powerstation(CostModelComponent):
                 component_name="generator_turbines",
                 group_name="powerstation",
                 quantity=max_gen_power_kw,
+                units="kW",
                 base_unit_cost=gt_base_unit_cost
             ))
 

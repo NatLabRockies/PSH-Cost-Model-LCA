@@ -185,6 +185,7 @@ class CostModelResult(BaseModel):
     group_name: Union[str, None] = None
     base_unit_cost: NonNegativeFloat
     quantity: NonNegativeFloat
+    units: Union[str, None] = None
     location_factor: NonNegativeFloat = 0
     inflation_factor: NonNegativeFloat = 0
     market_adjustment_factor: NonNegativeFloat = 0

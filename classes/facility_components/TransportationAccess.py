@@ -25,6 +25,7 @@ class TransportationAccess(CostModelComponent):
             component_name="access_roads",
             group_name="roads_railways_bridges_access",
             quantity=self.cost_model_context.access_tunnel_length_km / KM_PER_MI,
+            units="mi",
             base_unit_cost=accessRoadCostPerMile[self.cost_model_context.access_road_terrain][self.cost_model_context.access_road_type]
         )]
 
@@ -35,6 +36,7 @@ class TransportationAccess(CostModelComponent):
             component_name="access_tunnels",
             group_name="roads_railways_bridges_access",
             quantity=self.cost_model_context.tailrace_length_ft,
+            units="ft",
             base_unit_cost=(2489.4 * access_tunnel_length_mi ** 0.118)
         ))
 

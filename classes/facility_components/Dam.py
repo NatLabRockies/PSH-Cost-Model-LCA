@@ -117,6 +117,7 @@ class Dam(LcaComponent, CostModelComponent):
             component_name=f"{location}_dam_spillway",
             group_name="reservoirs_dams_waterways",
             quantity=self.volume_cy,
+            units="CY",
             base_unit_cost=self._unit_cost
         )]
 
