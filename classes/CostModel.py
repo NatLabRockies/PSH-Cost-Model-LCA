@@ -46,6 +46,7 @@ from constants.psh_constants import (
     OVERHEAD_PROFIT,
     HIGHWAY_REALIGNMENT_PERCENT
 )
+from constants.conversions import KW_PER_MW
 
 class CostModel(PshFacility):
     # Cost model-specific fields.
@@ -233,6 +234,11 @@ class CostModel(PshFacility):
 
         # Indirect costs, do not have market or inflation factors
         self._calculate_indirect_costs()
+
+        # Calculate cost per kw
+        self._raw_output.cost_per_kw_max_power = self._raw_output.total / ( self.max_gen_power_mw * KW_PER_MW )
+        self._raw_output.cost_per_kw_max_energy = self._raw_output.total / ( self.max_gen_power_mw * self.generation_time_hrs * KW_PER_MW )
+
         return
     
     def _calculate_component_costs(self, component: CostModelComponent) -> None:
@@ -273,6 +279,7 @@ class CostModel(PshFacility):
                     self._raw_output[result.group_name][result.component_name] + 
                     result.total_component_cost
                 )
+                self._raw_output[result.group_name].total = self._raw_output[result.group_name].total + self._raw_output[result.group_name][result.component_name]
             else:
                 print(f"Cannot find output for {result.component_name}") 
         else:

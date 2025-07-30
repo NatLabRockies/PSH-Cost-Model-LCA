@@ -98,8 +98,8 @@ class TunnelingCondition(Enum):
     poor = "Poor"
 
 class PumpType(Enum):
-    fixed = "Fixed"
-    variable = "Variable"
+    fixed = "Fixed-Speed"
+    variable = "Variable-Speed"
 
 class AccessRoadTerrain(Enum):
     flat = "Flat"
@@ -262,7 +262,7 @@ class BaseComponentOutput(BaseModel):
     def __setitem__(self, item, value):
         setattr(self, item, value)
 
-class ResDamWaterwayOutput(BaseModel):
+class ResDamWaterwayOutput(BaseComponentOutput):
     upper_dam_spillway: NonNegativeFloat = 0
     upper_intake_outlet_vertical: NonNegativeFloat = 0
     upper_intake_outlet_horizontal: NonNegativeFloat = 0
@@ -272,13 +272,7 @@ class ResDamWaterwayOutput(BaseModel):
     lower_intake_outlet_vertical: NonNegativeFloat = 0
     lower_reservoir_liner: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class WaterConductorsOutput(BaseModel):
+class WaterConductorsOutput(BaseComponentOutput):
     vertical_shafts: NonNegativeFloat = 0
     high_low_pressure_tunnels: NonNegativeFloat = 0
     tailrace_tunnels: NonNegativeFloat = 0
@@ -287,72 +281,30 @@ class WaterConductorsOutput(BaseModel):
     surge_chamber: NonNegativeFloat = 0
     surface_penstocks: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class PowerstationOutput(BaseModel):
+class PowerstationOutput(BaseComponentOutput):
     structure: NonNegativeFloat = 0
     pump_turbines: NonNegativeFloat = 0
     pump_motors: NonNegativeFloat = 0
     generator_turbines: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class AccessOutput(BaseModel):
+class AccessOutput(BaseComponentOutput):
     access_roads: NonNegativeFloat = 0
     access_tunnels: NonNegativeFloat = 0
     highway_realignment: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class SwitchyardOutput(BaseModel):
+class SwitchyardOutput(BaseComponentOutput):
     switchyard: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class TransmissionNetwork(BaseModel):
+class TransmissionNetwork(BaseComponentOutput):
     transmission_lines: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class LandOutput(BaseModel):
+class LandOutput(BaseComponentOutput):
     land: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class WaterSupplyOutput(BaseModel):
+class WaterSupplyOutput(BaseComponentOutput):
     water_supply: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
-class IndirectCostOutput(BaseModel):
+class IndirectCostOutput(BaseComponentOutput):
     mob_demob: NonNegativeFloat = 0
     sales_tax: NonNegativeFloat = 0
     contingency: NonNegativeFloat = 0
@@ -360,14 +312,10 @@ class IndirectCostOutput(BaseModel):
     developer_cost: NonNegativeFloat = 0
     overhead_profit: NonNegativeFloat = 0
 
-    def __getitem__(self, item):
-        return getattr(self, item)
-    
-    def __setitem__(self, item, value):
-        setattr(self, item, value)
-
 class CostModelOutput(BaseModel):
     total: NonNegativeFloat = 0.0
+    cost_per_kw_max_power: NonNegativeFloat = 0.0
+    cost_per_kw_max_energy: NonNegativeFloat = 0.0
     component_costs: List[CostModelResult] = []
     reservoirs_dams_waterways: ResDamWaterwayOutput = ResDamWaterwayOutput()
     water_conductors: WaterConductorsOutput = WaterConductorsOutput()
