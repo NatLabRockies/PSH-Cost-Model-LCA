@@ -5,24 +5,24 @@
         "Cost Model"
     ],
     "upper_reservoir": {
-        "volume_m3": 23795098.84608,
-        "surface_area_m2": 772949.6,
+        "volume_m3": 23795099,
+        "surface_area_m2": 772949,
         "liner_material": "Geomembrane Single Liner",
         "intake_type": "Vertical",
         "dam": {
-            "height_m": 36.576,
-            "length_m": 396.24,
+            "height_m": 37,
+            "length_m": 396,
             "material": "Earthen"
         }
     },
     "lower_reservoir": {
         "intake_type": "Horizontal",
-        "volume_m3": 24126904.8576,
-        "surface_area_m2": 659637.6,
+        "volume_m3": 24126905,
+        "surface_area_m2": 659637,
         "liner_material": "Geomembrane Single Liner",
         "dam": {
-            "height_m": 18.288,
-            "length_m": 335.28,
+            "height_m": 18,
+            "length_m": 335,
             "material": "Earthen"
         }
     },

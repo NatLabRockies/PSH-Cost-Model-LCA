@@ -84,9 +84,10 @@ class PshFacility(BaseModel):
         # TODO: what are 4 and 0.5 in this case? Move to constants.
         tunnel_dia_ft = ((self.max_gen_discharge_cfs / self.max_tunnel_velocity_fps) * 4 / math.pi) ** 0.5
         num_tunnels = math.ceil(tunnel_dia_ft / self.max_tunnel_diameter_ft)
-        num_units = self.num_units
-        if num_units / num_tunnels > MAX_NUM_TUNNELS:
-            num_tunnels = math.ceil(num_units / MAX_NUM_TUNNELS)
+        # TODO: reivew this with Evan to see if the num_tunnels should use more complex calculation.
+        # num_units = self.num_units
+        # if num_units / num_tunnels > MAX_NUM_TUNNELS:
+        #     num_tunnels = math.ceil(num_units / MAX_NUM_TUNNELS)
         self.num_tunnels = num_tunnels
         return super().model_post_init(__context)
     
