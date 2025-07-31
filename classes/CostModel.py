@@ -106,6 +106,7 @@ class CostModel(PshFacility):
 
     def get_results(self):
         self._calculate_facility_costs()
+        self._add_output_specifications()
         return self._raw_output.model_dump_json()
     
     def _set_component_context(self) -> None:
@@ -195,6 +196,17 @@ class CostModel(PshFacility):
         
         self.land_acre_cost = matched_data['avg_cost_per_acre']
         return
+    
+    def _prep_number_for_output(self, num) -> str:
+        if (num < 10):
+            return round(num, 2)
+        elif (num >= 10 and num < 100):
+            return round(num, 1)
+        return round(num)
+    
+    def _add_output_specifications(self) -> None:
+        self._raw_output.output_specifications.conveyance_length_ft = f"{self._prep_number_for_output(self.conveyance_length_ft)} ft"
+        self._raw_output.output_specifications.active_storage_acft = f"{self._prep_number_for_output(self.active_storage_acft)} acre-ft"
 
     def _calculate_facility_costs(self) -> None:
         self._calculate_component_costs(self.upper_reservoir)

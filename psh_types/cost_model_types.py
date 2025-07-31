@@ -312,6 +312,16 @@ class IndirectCostOutput(BaseComponentOutput):
     developer_cost: NonNegativeFloat = 0
     overhead_profit: NonNegativeFloat = 0
 
+class OutputSpecifications(BaseModel):
+    conveyance_length_ft: NonNegativeFloat = 0
+    active_storage_acft: NonNegativeFloat = 0
+
+    def __getitem__(self, item):
+        return getattr(self, item)
+    
+    def __setitem__(self, item, value):
+        setattr(self, item, value)
+
 class CostModelOutput(BaseModel):
     total: NonNegativeFloat = 0.0
     cost_per_kw_max_power: NonNegativeFloat = 0.0
@@ -326,6 +336,7 @@ class CostModelOutput(BaseModel):
     land: LandOutput = LandOutput()
     water: WaterSupplyOutput = WaterSupplyOutput()
     indirect_costs: IndirectCostOutput = IndirectCostOutput()
+    output_specifications: OutputSpecifications = OutputSpecifications()
 
     def __getitem__(self, item):
         return getattr(self, item)
