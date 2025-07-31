@@ -113,12 +113,17 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
         return SULFUR_HEX_CONSTANT * (
             self.lca_context.annual_generation / self.lca_context.round_trip_efficiency
         ) / G_PER_KG
+    
+    @computed_field
+    @cached_property
+    def transmission_terrain_multiplier(self) -> NonNegativeFloat:
+        return transmissionTerrainMultiplier[self.cost_model_context.transmission_terrain]
 
     @computed_field
     @cached_property
-    def transmission_line_km(self) -> NonNegativeFloat:
-        return self.lca_context.transmission_line_length / M_PER_KM
-    
+    def transmission_type_multiplier(self) -> NonNegativeFloat:
+        return transmissionTypeMultiplier[self.cost_model_context.transmission_type]
+
     @computed_field
     @cached_property
     def _unit_cost(self) -> NonNegativeFloat:
@@ -133,6 +138,6 @@ class TransmissionNetwork(LcaComponent, CostModelComponent):
                     self._cost_factor.additional_cost
                 )
             ) * 
-            transmissionTerrainMultiplier[self.cost_model_context.transmission_terrain] * 
-            transmissionTypeMultiplier[self.cost_model_context.transmission_type]
+            self.transmission_terrain_multiplier *
+            self.transmission_type_multiplier
         )

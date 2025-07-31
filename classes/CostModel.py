@@ -46,7 +46,7 @@ from constants.psh_constants import (
     OVERHEAD_PROFIT,
     HIGHWAY_REALIGNMENT_PERCENT
 )
-from constants.conversions import KW_PER_MW
+from constants.conversions import KW_PER_MW, M3_PER_ACRE_FT
 
 class CostModel(PshFacility):
     # Cost model-specific fields.
@@ -205,8 +205,44 @@ class CostModel(PshFacility):
         return round(num)
     
     def _add_output_specifications(self) -> None:
-        self._raw_output.output_specifications.conveyance_length_ft = f"{self._prep_number_for_output(self.conveyance_length_ft)} ft"
-        self._raw_output.output_specifications.active_storage_acft = f"{self._prep_number_for_output(self.active_storage_acft)} acre-ft"
+        self._raw_output.output_specifications.conveyance_length_mi = self._prep_number_for_output(self.conveyance_length_mi)
+        self._raw_output.output_specifications.avg_upper_reservoir_volume_acft = self._prep_number_for_output(self.upper_reservoir.volume_m3 * M3_PER_ACRE_FT)
+        self._raw_output.output_specifications.avg_lower_reservoir_volume_acft = self._prep_number_for_output(self.lower_reservoir.volume_m3 * M3_PER_ACRE_FT)
+        self._raw_output.output_specifications.total_upper_dam_volume_cy = self._prep_number_for_output(self.upper_reservoir.dam.volume_cy)
+        self._raw_output.output_specifications.total_lower_dam_volume_cy = self._prep_number_for_output(self.lower_reservoir.dam.volume_cy)
+        self._raw_output.output_specifications.active_storage_acft = self._prep_number_for_output(self.active_storage_acft)
+        self._raw_output.output_specifications.energy_storage_mwh = self._prep_number_for_output(self.mean_gen_power_mw * self.generation_time_hrs)
+        self._raw_output.output_specifications.mean_gen_discharge_cfs = self._prep_number_for_output(self.mean_gen_discharge_cfs)
+        self._raw_output.output_specifications.min_gross_head_ft = self._prep_number_for_output(self.min_gross_head_ft)
+        self._raw_output.output_specifications.mean_gross_head_ft = self._prep_number_for_output(self.mean_gross_head_ft)
+        self._raw_output.output_specifications.min_gen_discharge_cfs = self._prep_number_for_output(self.min_gen_discharge_cfs)
+        self._raw_output.output_specifications.max_gen_discharge_cfs = self._prep_number_for_output(self.max_gen_discharge_cfs)
+        self._raw_output.output_specifications.tunnel_dia_ft = self._prep_number_for_output(self.tunnel_dia_ft)
+        self._raw_output.output_specifications.num_tunnels = self._prep_number_for_output(self.num_tunnels)
+        self._raw_output.output_specifications.adjusted_tunnel_dia_ft = self._prep_number_for_output(self.adjusted_tunnel_dia_ft)
+        self._raw_output.output_specifications.l_h = self._prep_number_for_output(self.max_gross_head_ft / self.mean_gross_head_ft)
+        self._raw_output.output_specifications.min_gen_headloss_ft = self._prep_number_for_output(self.min_gen_headloss_ft)
+        self._raw_output.output_specifications.mean_gen_headloss_ft = self._prep_number_for_output(self.mean_gen_headloss_ft)
+        self._raw_output.output_specifications.max_gen_headloss_ft = self._prep_number_for_output(self.max_gen_headloss_ft)
+        self._raw_output.output_specifications.min_gen_net_head_ft = self._prep_number_for_output(self.min_gen_net_head_ft)
+        self._raw_output.output_specifications.mean_gen_net_head_ft = self._prep_number_for_output(self.mean_gen_net_head_ft)
+        self._raw_output.output_specifications.max_gen_net_head_ft = self._prep_number_for_output(self.max_gen_net_head_ft)
+        self._raw_output.output_specifications.min_gen_power_mw = self._prep_number_for_output(self.min_gen_power_mw)
+        self._raw_output.output_specifications.mean_gen_power_mw = self._prep_number_for_output(self.mean_gen_power_mw)
+        self._raw_output.output_specifications.max_gen_power_mw = self._prep_number_for_output(self.max_gen_power_mw)
+        self._raw_output.output_specifications.num_units = self._prep_number_for_output(self.num_units)
+        self._raw_output.output_specifications.unit_rating_mw = self._prep_number_for_output(self.unit_rating_mw)
+        self._raw_output.output_specifications.max_penstock_velocity_fps = self._prep_number_for_output(self.max_penstock_velocity_fps)
+        self._raw_output.output_specifications.max_draft_tube_velocity_fps = self._prep_number_for_output(self.max_draft_tube_velocity_fps)
+        self._raw_output.output_specifications.penstock_dia_ft = self._prep_number_for_output(self.penstock_dia_ft)
+        self._raw_output.output_specifications.draft_tube_dia_ft = self._prep_number_for_output(self.draft_tube_dia_ft)
+        self._raw_output.output_specifications.pump_time_hrs = self._prep_number_for_output(self.pump_time_hrs)
+        self._raw_output.output_specifications.mean_pump_discharge_cfs = self._prep_number_for_output(self.mean_pump_discharge_cfs)
+        self._raw_output.output_specifications.mean_pump_headloss_ft = self._prep_number_for_output(self.mean_pump_headloss_ft)
+        self._raw_output.output_specifications.mean_pump_net_head_ft = self._prep_number_for_output(self.mean_pump_net_head_ft)
+        self._raw_output.output_specifications.mean_pump_power_mw = self._prep_number_for_output(self.mean_pump_power_mw)
+        self._raw_output.output_specifications.transmission_terrain_multiplier = self._prep_number_for_output(self.transmission_network.transmission_terrain_multiplier)
+        self._raw_output.output_specifications.transmission_type_multiplier = self._prep_number_for_output(self.transmission_network.transmission_type_multiplier)
 
     def _calculate_facility_costs(self) -> None:
         self._calculate_component_costs(self.upper_reservoir)

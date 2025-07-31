@@ -75,6 +75,7 @@ class PshFacility(BaseModel):
     # "Computed" field for number of tunnels.
     # @see model_post_init for more details.
     num_tunnels: PositiveInt = 1
+    tunnel_dia_ft: PositiveFloat = 0
 
     def model_post_init(self, __context):
         """
@@ -82,8 +83,8 @@ class PshFacility(BaseModel):
         recursive loop.
         """
         # TODO: what are 4 and 0.5 in this case? Move to constants.
-        tunnel_dia_ft = ((self.max_gen_discharge_cfs / self.max_tunnel_velocity_fps) * 4 / math.pi) ** 0.5
-        num_tunnels = math.ceil(tunnel_dia_ft / self.max_tunnel_diameter_ft)
+        self.tunnel_dia_ft = ((self.max_gen_discharge_cfs / self.max_tunnel_velocity_fps) * 4 / math.pi) ** 0.5
+        num_tunnels = math.ceil(self.tunnel_dia_ft / self.max_tunnel_diameter_ft)
         # TODO: reivew this with Evan to see if the num_tunnels should use more complex calculation.
         # num_units = self.num_units
         # if num_units / num_tunnels > MAX_NUM_TUNNELS:
@@ -140,7 +141,7 @@ class PshFacility(BaseModel):
 
     @computed_field
     @cached_property
-    def pump_time(self) -> NonNegativeFloat:
+    def pump_time_hrs(self) -> NonNegativeFloat:
         return self.generation_time_hrs * self.pump_time_ratio
 
     @computed_field
@@ -152,7 +153,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def mean_pump_discharge_cfs(self) -> NonNegativeFloat:
-        return self.active_storage_acft * FT3_PER_ACRE_FT / self.pump_time / SEC_PER_HOUR
+        return self.active_storage_acft * FT3_PER_ACRE_FT / self.pump_time_hrs / SEC_PER_HOUR
     
     @computed_field
     @cached_property
@@ -163,10 +164,6 @@ class PshFacility(BaseModel):
     @cached_property
     def min_gross_head_ft(self) -> NonNegativeFloat:
         return self.max_gross_head_ft * self.hmin_hmax
-        # return (
-        #     (self.upper_reservoir.elevation + MIN_RES_VOLUME_PERCENT * self.upper_reservoir.dam.height) - 
-        #     (self.lower_reservoir.elevation + self.lower_reservoir.dam.height)
-        # ) * FT_PER_M
     
     @computed_field
     @cached_property
@@ -199,6 +196,12 @@ class PshFacility(BaseModel):
     def max_gen_discharge_cfs(self) -> NonNegativeFloat:
         # TODO: what is 0.5 here?
         return (self.max_gross_head_ft / self.mean_gross_head_ft) ** 0.5 * self.mean_gen_discharge_cfs
+
+    @computed_field
+    @cached_property
+    def min_gen_discharge_cfs(self) -> NonNegativeFloat:
+        # TODO: what is 0.5 here?
+        return (self.min_gross_head_ft / self.mean_gross_head_ft) ** 0.5 * self.mean_gen_discharge_cfs
 
     @computed_field
     @cached_property
@@ -236,14 +239,38 @@ class PshFacility(BaseModel):
 
     @computed_field
     @property
-    def max_gen_net_head_ft(self) -> NonNegativeFloat:
-        max_gen_headloss_ft = (
+    def min_gen_headloss_ft(self) -> NonNegativeFloat:
+        return (
+            self.conveyance_length_ft * HEADLOSS_CONSTANT_A * 
+            self.min_gen_discharge_cfs ** HEADLOSS_CONSTANT_B / 
+            self.hazen_williams_c ** HEADLOSS_CONSTANT_B / 
+            self.adjusted_tunnel_dia_ft ** HEADLOSS_CONSTANT_C
+        )
+    
+    @computed_field
+    @property
+    def mean_pump_headloss_ft(self) -> NonNegativeFloat:
+        return (
+            self.conveyance_length_ft * HEADLOSS_CONSTANT_A * 
+            self.mean_pump_discharge_cfs ** HEADLOSS_CONSTANT_B / 
+            self.hazen_williams_c ** HEADLOSS_CONSTANT_B / 
+            self.adjusted_tunnel_dia_ft ** HEADLOSS_CONSTANT_C
+        )
+
+    @computed_field
+    @property
+    def max_gen_headloss_ft(self) -> NonNegativeFloat:
+        return (
             self.conveyance_length_ft * HEADLOSS_CONSTANT_A * 
             self.max_gen_discharge_cfs ** HEADLOSS_CONSTANT_B / 
             self.hazen_williams_c ** HEADLOSS_CONSTANT_B / 
             self.adjusted_tunnel_dia_ft ** HEADLOSS_CONSTANT_C
         )
-        return self.max_gross_head_ft - max_gen_headloss_ft
+
+    @computed_field
+    @property
+    def max_gen_net_head_ft(self) -> NonNegativeFloat:
+        return self.max_gross_head_ft - self.max_gen_headloss_ft
 
     @computed_field
     @property
@@ -253,17 +280,31 @@ class PshFacility(BaseModel):
             self.max_gen_net_head_ft * self.max_gen_discharge_cfs * self.p_t_efficiency * GRAVITY_ACCELERATION_M_PER_SEC *
             WATER_DENSITY_KG_PER_M2 / W_PER_MW / FT_PER_M ** 4
         )
-
+    
     @computed_field
     @property
-    def mean_gen_net_head_ft(self) -> NonNegativeFloat:
-        mean_gen_headloss_ft = (
+    def mean_gen_headloss_ft(self) -> NonNegativeFloat:
+        return (
             self.conveyance_length_ft * HEADLOSS_CONSTANT_A * 
             self.mean_gen_discharge_cfs ** HEADLOSS_CONSTANT_B / 
             self.hazen_williams_c ** HEADLOSS_CONSTANT_B / 
             self.adjusted_tunnel_dia_ft ** HEADLOSS_CONSTANT_C
         )
-        return self.mean_gross_head_ft - mean_gen_headloss_ft
+
+    @computed_field
+    @property
+    def mean_gen_net_head_ft(self) -> NonNegativeFloat:
+        return self.mean_gross_head_ft - self.mean_gen_headloss_ft
+    
+    @computed_field
+    @property
+    def min_gen_net_head_ft(self) -> NonNegativeFloat:
+        return self.min_gross_head_ft - self.min_gen_headloss_ft
+    
+    @computed_field
+    @property
+    def mean_pump_net_head_ft(self) -> NonNegativeFloat:
+        return self.mean_gross_head_ft + self.mean_pump_headloss_ft
 
     @computed_field
     @property
@@ -273,6 +314,29 @@ class PshFacility(BaseModel):
             WATER_DENSITY_KG_PER_M2 / W_PER_MW *
             (1 / FT_PER_M ) ** 4
         )
+    
+    @computed_field
+    @property
+    def min_gen_power_mw(self) -> NonNegativeFloat:
+        return (
+            self.min_gen_net_head_ft * self.min_gen_discharge_cfs * self.p_t_efficiency * GRAVITY_ACCELERATION_M_PER_SEC *
+            WATER_DENSITY_KG_PER_M2 / W_PER_MW *
+            (1 / FT_PER_M ) ** 4
+        )
+    
+    @computed_field
+    @property
+    def mean_pump_power_mw(self) -> NonNegativeFloat:
+        return (
+            self.mean_pump_net_head_ft * self.mean_pump_discharge_cfs * self.p_t_efficiency * GRAVITY_ACCELERATION_M_PER_SEC *
+            WATER_DENSITY_KG_PER_M2 / W_PER_MW *
+            (1 / FT_PER_M ) ** 4
+        )
+    
+    @computed_field
+    @property
+    def mean_pump_net_head_ft(self) -> NonNegativeFloat:
+        return self.mean_gross_head_ft + self.mean_gen_headloss_ft
 
     @computed_field
     @property
@@ -281,18 +345,26 @@ class PshFacility(BaseModel):
 
     @computed_field
     @property
+    def max_penstock_velocity_fps(self) -> NonNegativeFloat:
+        return PENSTOCK_VELOCITY_CONSTANT * self.max_gross_head_ft + ADDITIONAL_PENSTOCK_VELOCITY
+
+    @computed_field
+    @property
     def penstock_dia_ft(self) -> NonNegativeFloat:
         # TODO: what are 4 and 0.5 in this case? Move to constants.
-        penstock_velocity = PENSTOCK_VELOCITY_CONSTANT * self.max_gross_head_ft + ADDITIONAL_PENSTOCK_VELOCITY
         # TODO: spreadsheet seems to us num_tunnels rather than num_units
-        return (((self.max_gen_discharge_cfs / self.num_units) / penstock_velocity) * 4 / math.pi) ** 0.5
+        return (((self.max_gen_discharge_cfs / self.num_units) / self.max_penstock_velocity_fps) * 4 / math.pi) ** 0.5
+
+    @computed_field
+    @property
+    def max_draft_tube_velocity_fps(self) -> NonNegativeFloat:
+        return DRAFT_TUBE_VELOCITY_CONSTANT * (self.max_gross_head_ft - self.min_gross_head_ft) + ADDITIONAL_DRAFT_TUBE_VELOCITY
 
     @computed_field
     @property
     def draft_tube_dia_ft(self) -> NonNegativeFloat:
         # TODO: what are 4 and 0.5 in this case? Move to constants.
-        draft_tube_velocity = DRAFT_TUBE_VELOCITY_CONSTANT * (self.max_gross_head_ft - self.min_gross_head_ft) + ADDITIONAL_DRAFT_TUBE_VELOCITY
-        return (self.max_gen_discharge_cfs / (self.num_units * draft_tube_velocity) * 4 / math.pi) ** 0.5
+        return (self.max_gen_discharge_cfs / (self.num_units * self.max_draft_tube_velocity_fps) * 4 / math.pi) ** 0.5
 
     @computed_field
     @property

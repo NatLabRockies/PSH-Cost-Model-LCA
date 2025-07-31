@@ -313,8 +313,93 @@ class IndirectCostOutput(BaseComponentOutput):
     overhead_profit: NonNegativeFloat = 0
 
 class OutputSpecifications(BaseModel):
-    conveyance_length_ft: NonNegativeFloat = 0
+    conveyance_length_mi: NonNegativeFloat = 0
+    avg_upper_reservoir_volume_acft: NonNegativeFloat = 0
+    avg_lower_reservoir_volume_acft: NonNegativeFloat = 0
+    total_upper_dam_volume_cy: NonNegativeFloat = 0
+    total_lower_dam_volume_cy: NonNegativeFloat = 0
     active_storage_acft: NonNegativeFloat = 0
+    energy_storage_mwh: NonNegativeFloat = 0
+    mean_gen_discharge_cfs: NonNegativeFloat = 0
+
+    min_gross_head_ft: NonNegativeFloat = 0
+    mean_gross_head_ft: NonNegativeFloat = 0
+
+    min_gen_discharge_cfs: NonNegativeFloat = 0
+    max_gen_discharge_cfs: NonNegativeFloat = 0
+    tunnel_dia_ft: NonNegativeFloat = 0
+    num_tunnels: PositiveInt = 1
+    adjusted_tunnel_dia_ft: NonNegativeFloat = 0
+    l_h: NonNegativeFloat = 0
+
+    min_gen_headloss_ft: NonNegativeFloat = 0
+    mean_gen_headloss_ft: NonNegativeFloat = 0
+    max_gen_headloss_ft: NonNegativeFloat = 0
+
+    min_gross_head_ft: NonNegativeFloat = 0
+    mean_gross_head_ft: NonNegativeFloat = 0
+    max_gross_head_ft: NonNegativeFloat = 0
+
+    min_gen_power_mw: NonNegativeFloat = 0
+    mean_gen_power_mw: NonNegativeFloat = 0
+    max_gen_power_mw: NonNegativeFloat = 0
+
+    num_units: PositiveInt = 1
+    unit_rating_mw: NonNegativeFloat = 0
+    max_penstock_velocity_fps: NonNegativeFloat = 0
+    max_draft_tube_velocity_fps: NonNegativeFloat = 0
+    penstock_dia_ft: NonNegativeFloat = 0
+    draft_tube_dia_ft: NonNegativeFloat = 0
+    pump_time_hrs: NonNegativeFloat = 0
+    mean_pump_discharge_cfs: NonNegativeFloat = 0
+    mean_pump_headloss_ft: NonNegativeFloat = 0
+    mean_pump_net_head_ft: NonNegativeFloat = 0
+    mean_pump_power_mw: NonNegativeFloat = 0
+    
+    transmission_terrain_multiplier: NonNegativeFloat = 0
+    transmission_type_multiplier: NonNegativeFloat = 0
+
+    """
+    Conveyance Length	2.726	miles
+    Avg. Upper Reservoir Volume =	19291	ac-ft
+    Avg. Lower Reservoir Volume =	19560	ac-ft
+    Total Upper Dam Volume =	2388230	CY
+    Total Lower Dam Volume =	690910	CY
+    Active Storage =	16397.35	ac-ft
+    Energy Storage = 	18593	MWh
+    Mean Gen Discharge =	10725	cfs
+    Min Gross Head =	1092	feet
+    Mean Gross Head =	1326	feet
+X    Min Gen Discharge =	9733	cfs
+    Max Gen Discharge =	11633	cfs
+    Nominal Tunnel Dia =	25.4	feet
+    No. Tunnels =	1	#
+    Adjusted Tunnel Dia =	25.4	feet
+    L/H =	10.9	#
+    Surge Chambers	Yes	#
+X    Min Gen Headloss =	57.1	feet
+    Mean Gen Headloss =	68.3	feet
+    Max Gen Headloss =	79.4	feet
+X    Net Head @ Min Gen Discharge =	1035	feet
+    Net Head @ Mean Gen Discharge =	1258	feet
+    Net Head @ Max Gen Discharge =	1481	feet
+X    Min Plant Gen Power (Firm Capacity) =	750.5	MW
+    Mean Plant Gen Power =	1005.0	MW
+    Max Plant Gen Power =	1283.3	MW
+    No. Units =	4	#
+    Unit Rating =	320.8	MW
+    Max Penstock Velocity =	28	fps
+    Max Draft Tube Tunnel Velocity =	10	fps
+    Penstock Dia =	11	feet
+    Draft Tube Tunnel Dia =	20	feet
+    Pump Time =	22.2	hrs
+    Mean Pump Discharge =	8937	cfs
+    Mean Pump Headloss =	48.7	feet
+    Mean Pump Net Head =	1375	feet
+    Mean Pump Power =	915	MW
+    Tranmission Terrain Multiplier = 	1.75	#
+    Tranmission Type Multiplier =	1.60	#
+    """
 
     def __getitem__(self, item):
         return getattr(self, item)
