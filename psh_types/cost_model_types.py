@@ -336,9 +336,9 @@ class OutputSpecifications(BaseModel):
     mean_gen_headloss_ft: NonNegativeFloat = 0
     max_gen_headloss_ft: NonNegativeFloat = 0
 
-    min_gross_head_ft: NonNegativeFloat = 0
-    mean_gross_head_ft: NonNegativeFloat = 0
-    max_gross_head_ft: NonNegativeFloat = 0
+    min_gen_net_head_ft: NonNegativeFloat = 0
+    mean_gen_net_head_ft: NonNegativeFloat = 0
+    max_gen_net_head_ft: NonNegativeFloat = 0
 
     min_gen_power_mw: NonNegativeFloat = 0
     mean_gen_power_mw: NonNegativeFloat = 0
