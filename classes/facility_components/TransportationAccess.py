@@ -29,15 +29,15 @@ class TransportationAccess(CostModelComponent):
             base_unit_cost=accessRoadCostPerMile[self.cost_model_context.access_road_terrain][self.cost_model_context.access_road_type]
         )]
 
-        access_tunnel_length_mi = self.cost_model_context.tailrace_length_ft / FT_PER_MILE
+        access_tunnel_length_ft = self.cost_model_context.access_tunnel_length_mi * FT_PER_MILE
         # TODO: where do 2489.4 and 0.118 come from?
         # Access tunnel length = tailrace tunnel length
         results.append(CostModelResult(
             component_name="access_tunnels",
             group_name="roads_railways_bridges_access",
-            quantity=self.cost_model_context.tailrace_length_ft,
+            quantity=access_tunnel_length_ft,
             units="ft",
-            base_unit_cost=(2489.4 * access_tunnel_length_mi ** 0.118)
+            base_unit_cost=(2489.4 * self.cost_model_context.access_tunnel_length_mi ** 0.118)
         ))
 
         return results
