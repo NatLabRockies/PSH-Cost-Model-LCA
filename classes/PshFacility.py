@@ -34,7 +34,7 @@ from classes.facility_components.Turbine import Turbine
 from constants.conversions import (
     FT_PER_M,
     FT_PER_MILE,
-    M3_PER_ACRE_FT,
+    KM_PER_MI,
     FT3_PER_ACRE_FT,
     SEC_PER_HOUR,
     MWH_PER_GWH,
@@ -46,17 +46,17 @@ from constants.psh_constants import *
 
 class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
-    horizontal_distance_m: PositiveFloat = Field(gt=0, le=5000)
-    max_gross_head_m: PositiveFloat = Field(default=475.488)
-    transmission_distance_km: NonNegativeFloat = Field(default=21.72614)
+    horizontal_distance_ft: PositiveFloat = Field(gt=0, le=30000)
+    max_gross_head_ft: PositiveFloat = Field(default=1560)
+    transmission_distance_mi: NonNegativeFloat = Field(default=13.5)
     generation_time_hrs: NonNegativeFloat = Field(default=GENERATION_TIME_HRS)
     round_trip_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = ROUND_TRIP_EFFICIENCY
     active_storage: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = RES_ACTIVE_STORAGE
     pump_time_ratio: NonNegativeFloat = PUMP_TIME_RATIO
     hmin_hmax: NonNegativeFloat = HMIN_HMAX
     hazen_williams_c: NonNegativeFloat = HAZEN_WILLIAMS_C
-    max_tunnel_velocity_mps: NonNegativeFloat = MAX_TUNNEL_VELOCITY_MPS
-    max_tunnel_diameter_m: NonNegativeFloat = MAX_TUNNEL_DIA_M
+    max_tunnel_velocity_fps: NonNegativeFloat = MAX_TUNNEL_VELOCITY_FPS
+    max_tunnel_diameter_ft: NonNegativeFloat = MAX_TUNNEL_DIA_FT
     max_unit_capacity_mw: NonNegativeFloat = MAX_UNIT_CAPACITY_MW
     min_num_units: PositiveInt = MIN_NUM_UNITS
     upper_reservoir: UpperReservoir
@@ -126,18 +126,13 @@ class PshFacility(BaseModel):
 
     @computed_field
     @cached_property
+    def transmission_distance_km(self) -> NonNegativeFloat:
+        return self.transmission_distance_mi * KM_PER_MI
+
+    @computed_field
+    @cached_property
     def p_t_efficiency(self) -> NonNegativeFloat:
         return math.sqrt(self.round_trip_efficiency)
-
-    @computed_field
-    @cached_property
-    def max_tunnel_velocity_fps(self) -> NonNegativeFloat:
-        return self.max_tunnel_velocity_mps * FT_PER_M
-
-    @computed_field
-    @cached_property
-    def max_tunnel_diameter_ft(self) -> NonNegativeFloat:
-        return self.max_tunnel_diameter_m * FT_PER_M
 
     @computed_field
     @cached_property
@@ -147,8 +142,8 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def active_storage_acft(self) -> NonNegativeFloat:
-        min_res_vol_m3 = min([self.upper_reservoir.volume_m3, self.lower_reservoir.volume_m3])
-        return min_res_vol_m3 * M3_PER_ACRE_FT * self.active_storage
+        min_res_vol_acft = min([self.upper_reservoir.volume_acft, self.lower_reservoir.volume_acft])
+        return min_res_vol_acft * self.active_storage
     
     @computed_field
     @cached_property
@@ -165,11 +160,6 @@ class PshFacility(BaseModel):
     def min_gross_head_ft(self) -> NonNegativeFloat:
         return self.max_gross_head_ft * self.hmin_hmax
     
-    @computed_field
-    @cached_property
-    def max_gross_head_ft(self) -> NonNegativeFloat:
-        return self.max_gross_head_m * FT_PER_M
-    
     @computed_field(alias="vertical_shaft_length_ft")
     @cached_property
     def mean_gross_head_ft(self) -> NonNegativeFloat:
@@ -179,12 +169,12 @@ class PshFacility(BaseModel):
     @cached_property
     def tailrace_length_ft(self) -> NonNegativeFloat:
         # TODO: what are 0.25, 200 and 0.5 in this case? Move to constants.
-        return (self.horizontal_distance_m * FT_PER_M - (self.max_gross_head_ft * 0.25 + 200)) * 0.5
+        return (self.horizontal_distance_ft - (self.max_gross_head_ft * 0.25 + 200)) * 0.5
     
     @computed_field
     @cached_property
     def conveyance_length_ft(self) -> NonNegativeFloat:
-        return self.mean_gross_head_ft + (self.horizontal_distance_m * FT_PER_M)
+        return self.mean_gross_head_ft + self.horizontal_distance_ft
     
     @computed_field
     @cached_property
@@ -206,7 +196,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def surge_chamber_is_needed(self) -> NonNegativeFloat:
-        l_h_ratio = 1 + (self.horizontal_distance_m * FT_PER_M) / self.mean_gross_head_ft
+        l_h_ratio = 1 + self.horizontal_distance_ft / self.mean_gross_head_ft
         return True if l_h_ratio > LENGTH_HEIGHT_RATIO_MAX else False
 
     @computed_field
@@ -332,11 +322,6 @@ class PshFacility(BaseModel):
             WATER_DENSITY_KG_PER_M2 / W_PER_MW *
             (1 / FT_PER_M ) ** 4
         )
-    
-    @computed_field
-    @property
-    def mean_pump_net_head_ft(self) -> NonNegativeFloat:
-        return self.mean_gross_head_ft + self.mean_gen_headloss_ft
 
     @computed_field
     @property

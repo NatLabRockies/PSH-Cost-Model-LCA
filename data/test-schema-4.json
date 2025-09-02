@@ -1,0 +1,68 @@
+{
+    "name": "My Facility",
+    "model_types": [
+        "Life Cycle Assessment",
+        "Cost Model"
+    ],
+    "upper_reservoir": {
+        "volume_acft": 19291,
+        "surface_area_acre": 191,
+        "liner_material": "Geomembrane Single Liner",
+        "intake_type": "Vertical",
+        "dam": {
+            "height_ft": 120,
+            "length_ft": 1300,
+            "material": "Earthen"
+        }
+    },
+    "lower_reservoir": {
+        "intake_type": "Horizontal",
+        "volume_acft": 19560,
+        "surface_area_acre": 163,
+        "liner_material": "Geomembrane Single Liner",
+        "dam": {
+            "height_ft": 60,
+            "length_ft": 1100,
+            "material": "Earthen"
+        }
+    },
+    "horizontal_distance_ft": 14394,
+    "max_gross_head_ft": 1560,
+    "generation_time_hrs": 18.5,
+    "active_storage": 85,
+    "pump_time_ratio": 1.2,
+    "hmin_hmax": 0.7,
+    "hazen_williams_c": 90,
+    "max_tunnel_velocity_fps": 23,
+    "max_tunnel_diameter_ft": 35,
+    "max_unit_capacity_mw": 350,
+    "min_num_units": 2,
+    "round_trip_efficiency": 85,
+    "stored_elec_grid_mix": "Midcase",
+    "plant_lifetime": "80",
+    "location": "United States",
+    "powerstation_geology": "Adverse",
+    "powerstation_location": "Underground",
+    "access_roads_length_mi": 3.61,
+    "access_tunnel_length_mi": 1.25,
+    "access_road_terrain": "Flat",
+    "needs_highway_realignment": true,
+    "access_road_type": "New",
+    "tunneling_condition": "Average",
+    "acreage_to_purchase": 2185,
+    "transmission_distance_mi": 13.5,
+    "transmission_voltage_kv": 500,
+    "transmission_type": "Double",
+    "transmission_terrain": "Mountain",
+    "needs_water_supply": false,
+    "water_supply_cost": 200,
+    "use_inflaction_factor": true,
+    "mob_demob": 5,
+    "material_equipment": 100,
+    "sales_tax": 6,
+    "contingency": 33,
+    "epc_cost": 28,
+    "developer_cost": 3,
+    "overhead_profit": 7,
+    "id": "d3cf34b8-792b-414d-8cc2-f010b7f7caf9"
+}

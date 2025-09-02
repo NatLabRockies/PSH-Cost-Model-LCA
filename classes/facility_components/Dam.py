@@ -59,8 +59,8 @@ class DamMaterial(Enum):
     roller_compacted_concrete = "Roller-compacted concrete"
 
 class Dam(LcaComponent, CostModelComponent):
-    height_m: PositiveFloat
-    length_m: PositiveFloat
+    height_ft: PositiveFloat
+    length_ft: PositiveFloat
     material: DamMaterial
 
     def get_material_gwp(self) -> List[LcaResult]:
@@ -123,17 +123,12 @@ class Dam(LcaComponent, CostModelComponent):
 
     # TODO: review dam volume calculations. LCA calculations for volume are
     # much greater than cost model calcs, which are currently used here.
-
-    @computed_field
-    @cached_property
-    def height_ft(self) -> PositiveFloat:
-        return self.height_m * FT_PER_M
     
     @computed_field
     @cached_property
-    def length_ft(self) -> PositiveFloat:
-        return self.length_m * FT_PER_M
-
+    def length_m(self) -> PositiveFloat:
+        return self.length_ft / FT_PER_M
+    
     @computed_field
     @cached_property
     def volume_cy(self) -> PositiveFloat:

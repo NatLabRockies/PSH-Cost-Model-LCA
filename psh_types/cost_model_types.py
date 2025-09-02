@@ -223,7 +223,8 @@ class CostModelContext(BaseModel):
     powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
     powerstation_location: PowerstationLocation = PowerstationLocation.underground
     pump_type: PumpType = PumpType.fixed
-    access_tunnel_length_km: NonNegativeFloat = 0
+    access_roads_length_mi: NonNegativeFloat = 0
+    access_tunnel_length_mi: NonNegativeFloat = 0
     access_road_type: AccessRoadType = AccessRoadType.new
     access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
     needs_highway_realignment: bool = True
