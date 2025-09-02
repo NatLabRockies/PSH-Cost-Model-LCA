@@ -29,6 +29,7 @@ from psh_types.cost_model_types import (
 )
 
 from constants.conversions import (
+    FT_PER_M,
     M_TO_CM,
     M2_PER_ACRE,
     KG_PER_KW,
@@ -102,8 +103,8 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: add the calculations for reservoir liner
 
     dam: Dam
-    volume_m3: PositiveFloat
-    surface_area_m2: PositiveFloat
+    volume_acft: PositiveFloat
+    surface_area_acre: PositiveFloat
     intake_type: IntakeType
     liner_material: LinerMaterial
 
@@ -204,6 +205,11 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     """
     @computed_field
     @cached_property
+    def volume_m3(self) -> str:
+        return self.average_depth_m * self.surface_area_m2
+
+    @computed_field
+    @cached_property
     def intake_type_value(self) -> str:
         return IntakeType.vertical.value if self.intake_type == IntakeType.vertical else IntakeType.horizontal.value
 
@@ -218,17 +224,17 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     @computed_field
     @cached_property
     def surface_area_sqft(self) -> float:
-        return self.surface_area_m2 / M2_PER_ACRE * FT2_PER_ACRE
+        return self.surface_area_acre * FT2_PER_ACRE
 
     @computed_field
     @cached_property
     def surface_area_hectares(self) -> float:
-        return self.surface_area_m2 * M2_PER_HECTARE
+        return self.surface_area_acre * M2_PER_HECTARE
 
     @computed_field
     @cached_property
-    def _intake_outlet_unit_cost(self) -> float:
-        return self.surface_area_m2 * AVG_ANNUAL_EVAPORATION_CM * M_TO_CM
+    def surface_area_m2(self) -> float:
+        return self.surface_area_acre * M2_PER_ACRE
 
     @computed_field
     @cached_property
@@ -263,8 +269,13 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
 
     @computed_field
     @cached_property
-    def _average_depth(self) -> float:
-        return self.volume_m3 / self.surface_area_m2
+    def average_depth_ft(self) -> float:
+        return self.volume_acft / self.surface_area_acre
+
+    @computed_field
+    @cached_property
+    def average_depth_m(self) -> float:
+        return self.average_depth_ft / FT_PER_M
     
     @computed_field
     @cached_property
@@ -277,7 +288,7 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
                     ELLIPSOID_CALC_PARAMETER
                 ) +
                 LINER_MULTIPLIER_A * math.pow(
-                    surface_area_calc * self._average_depth,
+                    surface_area_calc * self.average_depth_m,
                     ELLIPSOID_CALC_PARAMETER
                 )
             ), 

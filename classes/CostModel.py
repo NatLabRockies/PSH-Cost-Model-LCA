@@ -55,7 +55,8 @@ class CostModel(PshFacility):
     powerstation_location: PowerstationLocation = PowerstationLocation.underground
     penstock_location: PenstockLocation = PenstockLocation.underground
     pump_type: PumpType = PumpType.fixed
-    access_tunnel_length_km: NonNegativeFloat = 5.81
+    access_roads_length_mi: NonNegativeFloat = 3.61
+    access_tunnel_length_mi: NonNegativeFloat = 1.25
     access_road_type: AccessRoadType = AccessRoadType.new
     access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
     needs_highway_realignment: bool = True
@@ -131,7 +132,8 @@ class CostModel(PshFacility):
             powerstation_geology=self.powerstation_geology,
             powerstation_location=self.powerstation_location,
             pump_type=self.pump_type,
-            access_tunnel_length_km=self.access_tunnel_length_km,
+            access_roads_length_mi=self.access_roads_length_mi,
+            access_tunnel_length_mi=self.access_tunnel_length_mi,
             access_road_type=self.access_road_type,
             access_road_terrain=self.access_road_terrain,
             needs_highway_realignment=self.needs_highway_realignment,
@@ -206,8 +208,8 @@ class CostModel(PshFacility):
     
     def _add_output_specifications(self) -> None:
         self._raw_output.output_specifications.conveyance_length_mi = self._prep_number_for_output(self.conveyance_length_mi)
-        self._raw_output.output_specifications.avg_upper_reservoir_volume_acft = self._prep_number_for_output(self.upper_reservoir.volume_m3 * M3_PER_ACRE_FT)
-        self._raw_output.output_specifications.avg_lower_reservoir_volume_acft = self._prep_number_for_output(self.lower_reservoir.volume_m3 * M3_PER_ACRE_FT)
+        self._raw_output.output_specifications.avg_upper_reservoir_volume_acft = self._prep_number_for_output(self.upper_reservoir.volume_acft)
+        self._raw_output.output_specifications.avg_lower_reservoir_volume_acft = self._prep_number_for_output(self.lower_reservoir.volume_acft)
         self._raw_output.output_specifications.total_upper_dam_volume_cy = self._prep_number_for_output(self.upper_reservoir.dam.volume_cy)
         self._raw_output.output_specifications.total_lower_dam_volume_cy = self._prep_number_for_output(self.lower_reservoir.dam.volume_cy)
         self._raw_output.output_specifications.active_storage_acft = self._prep_number_for_output(self.active_storage_acft)
@@ -220,7 +222,7 @@ class CostModel(PshFacility):
         self._raw_output.output_specifications.tunnel_dia_ft = self._prep_number_for_output(self.tunnel_dia_ft)
         self._raw_output.output_specifications.num_tunnels = self._prep_number_for_output(self.num_tunnels)
         self._raw_output.output_specifications.adjusted_tunnel_dia_ft = self._prep_number_for_output(self.adjusted_tunnel_dia_ft)
-        self._raw_output.output_specifications.l_h = self._prep_number_for_output(self.max_gross_head_ft / self.mean_gross_head_ft)
+        self._raw_output.output_specifications.l_h = self._prep_number_for_output(self.horizontal_distance_ft / self.mean_gross_head_ft)
         self._raw_output.output_specifications.min_gen_headloss_ft = self._prep_number_for_output(self.min_gen_headloss_ft)
         self._raw_output.output_specifications.mean_gen_headloss_ft = self._prep_number_for_output(self.mean_gen_headloss_ft)
         self._raw_output.output_specifications.max_gen_headloss_ft = self._prep_number_for_output(self.max_gen_headloss_ft)
