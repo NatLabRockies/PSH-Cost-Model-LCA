@@ -222,7 +222,7 @@ class CostModel(PshFacility):
         self._raw_output.output_specifications.tunnel_dia_ft = self._prep_number_for_output(self.tunnel_dia_ft)
         self._raw_output.output_specifications.num_tunnels = self._prep_number_for_output(self.num_tunnels)
         self._raw_output.output_specifications.adjusted_tunnel_dia_ft = self._prep_number_for_output(self.adjusted_tunnel_dia_ft)
-        self._raw_output.output_specifications.l_h = self._prep_number_for_output(self.horizontal_distance_ft / self.mean_gross_head_ft)
+        self._raw_output.output_specifications.l_h = self._prep_number_for_output(self.l_h_ratio)
         self._raw_output.output_specifications.min_gen_headloss_ft = self._prep_number_for_output(self.min_gen_headloss_ft)
         self._raw_output.output_specifications.mean_gen_headloss_ft = self._prep_number_for_output(self.mean_gen_headloss_ft)
         self._raw_output.output_specifications.max_gen_headloss_ft = self._prep_number_for_output(self.max_gen_headloss_ft)
