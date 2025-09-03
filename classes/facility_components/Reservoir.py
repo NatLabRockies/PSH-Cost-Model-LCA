@@ -309,6 +309,14 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
         )
 
     @computed_field
+    @cached_property
+    def _liner_area_sqft(self) -> float:
+        a = self.dam.height_ft
+        b = self.dam.length_ft / 2
+        c = 2 * self.surface_area_sqft / self.dam.length_ft
+        return math.sqrt((a**2 * b**2) + (a**2 * c**2) + (b**2 * c**2))
+
+    @computed_field
     @property
     def _intake_unit_cost(self) -> float:
         """
@@ -329,7 +337,7 @@ class UpperReservoir(Reservoir):
         return CostModelResult(
             component_name="upper_reservoir_liner",
             group_name="reservoirs_dams_waterways",
-            quantity=self.surface_area_sqft,
+            quantity=self._liner_area_sqft,
             units="Sq.Ft.",
             base_unit_cost=self.liner_base_unit_cost
         )
@@ -357,7 +365,7 @@ class LowerReservoir(Reservoir):
         return CostModelResult(
             component_name="lower_reservoir_liner",
             group_name="reservoirs_dams_waterways",
-            quantity=self.surface_area_sqft,
+            quantity=self._liner_area_sqft,
             units="Sq.Ft",
             base_unit_cost=self.liner_base_unit_cost
         )

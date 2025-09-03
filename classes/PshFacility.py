@@ -195,9 +195,13 @@ class PshFacility(BaseModel):
 
     @computed_field
     @cached_property
+    def l_h_ratio(self) -> NonNegativeFloat:
+        return self.horizontal_distance_ft / self.mean_gross_head_ft
+
+    @computed_field
+    @cached_property
     def surge_chamber_is_needed(self) -> NonNegativeFloat:
-        l_h_ratio = 1 + self.horizontal_distance_ft / self.mean_gross_head_ft
-        return True if l_h_ratio > LENGTH_HEIGHT_RATIO_MAX else False
+        return True if self.l_h_ratio > LENGTH_HEIGHT_RATIO_MAX else False
 
     @computed_field
     @cached_property
