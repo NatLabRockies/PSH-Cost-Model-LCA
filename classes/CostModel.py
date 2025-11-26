@@ -8,6 +8,7 @@ from pydantic import (
     NonNegativeFloat,
     field_validator
 )
+from classes.CsvQuery import (CsvQuery, QueryItem)
 from classes.PshFacility import PshFacility
 from classes.facility_components.WaterChannelSteel import DraftTube
 from classes.facility_components.Powerstation import Powerstation
@@ -17,8 +18,6 @@ from classes.facility_components.TransmissionNetwork import TransmissionNetwork
 from classes.facility_components.Land import Land
 from classes.facility_components.WaterSupply import WaterSupply
 from psh_types.cost_model_types import (
-    CsvQuery,
-    QueryItem,
     UsLocation,
     CostModelComponent,
     LocationFactor,

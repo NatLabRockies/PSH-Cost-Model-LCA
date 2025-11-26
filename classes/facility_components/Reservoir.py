@@ -10,6 +10,7 @@ from pydantic import (
     PositiveFloat,
     computed_field,
 )
+from classes.CsvQuery import (CsvQuery, QueryItem)
 from classes.facility_components.Dam import Dam
 from psh_types.gen_psh_types import ModelType
 from psh_types.lca_types import (
@@ -20,8 +21,6 @@ from psh_types.lca_types import (
     EmissionsMultipliersPerEfficiency
 )
 from psh_types.cost_model_types import (
-    CsvQuery,
-    QueryItem,
     IntakeType,
     CostModelResult,
     CostModelComponent,

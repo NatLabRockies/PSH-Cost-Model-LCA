@@ -8,9 +8,8 @@ from pydantic import (
     NonNegativeFloat,
     computed_field,
 )
+from classes.CsvQuery import (CsvQuery, QueryItem)
 from psh_types.cost_model_types import (
-    CsvQuery,
-    QueryItem,
     CostModelResult,
     CostModelComponent,
     PowerstationLocation,
