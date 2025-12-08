@@ -1,4 +1,4 @@
-import abc, json
+import abc
 from enum import Enum
 from typing import List, Dict, Optional
 from collections import defaultdict
@@ -26,22 +26,22 @@ from constants.gwp_material import (
     ELEC_0BY50_100_GWP_KWH,
 )
 
-class GridMix(Enum):
+class GridMix(str, Enum):
     midcase = "Midcase"
     zero_by_35 = "0 by 2035"
     zero_by_50 = "0 by 2050"
 
-class RoundTripEfficiencyGroup(Enum):
+class RoundTripEfficiencyGroup(str, Enum):
     seventy_percent = "70%"
     seventy_five_percent = "75%"
     eighty_percent = "80%"
     eighty_five_percent = "85%"
 
-class PlantLifetime(Enum):
+class PlantLifetime(str, Enum):
     eighty_years = "80"
     one_hundred_years = "100"
 
-class TransportMethod(Enum):
+class TransportMethod(str, Enum):
     truck = "truck"
     rail = "rail"
     freight = "freight"

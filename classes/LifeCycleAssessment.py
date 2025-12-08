@@ -46,6 +46,7 @@ from constants.conversions import (
     TONS_PER_M3,
     KWH_PER_GWH
 )
+from psh_types.defaults_constraints import defaultsAndConstraints
 
 # System-specific constants
 CURVE_FIT_CONSTANT = 0.916
@@ -62,8 +63,8 @@ class LifeCycleAssessment(PshFacility):
     # TODO: review where LCA powerhouse calculations go...
 
     # LCA-specific required fields.
-    stored_elec_grid_mix: GridMix = Field(title="Stored Electricity Grid Mix", default=None, validate_default=True)
-    plant_lifetime: PlantLifetime = Field(title="Plant Lifetime", default=None, validate_default=True)
+    plant_lifetime: PlantLifetime = Field(default=defaultsAndConstraints['plant_lifetime']['default'])
+    stored_elec_grid_mix: GridMix = Field(default=defaultsAndConstraints['stored_elec_grid_mix']['default'])
 
     # Private variables.
     _emissions_multiplier_per_efficiency: EmissionsMultipliersPerEfficiency = EmissionsMultipliersPerEfficiency()

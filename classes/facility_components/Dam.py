@@ -1,16 +1,17 @@
 """
 PSH facility dam component with functions to compute LCA and cost model.
 """
-
-from enum import Enum
 from typing import List
 from functools import cached_property
 from pydantic import (
     PositiveFloat,
     NonNegativeFloat,
+    Field,
     computed_field,
 )
 from constants.psh_constants import DAM_VOLUME_CY_MULTIPLIER
+from psh_types.defaults_constraints import damConstraints
+from psh_types.gen_psh_types import DamMaterial
 from psh_types.lca_types import LcaResult, LcaComponent
 from psh_types.cost_model_types import CostModelResult, CostModelComponent
 
@@ -51,16 +52,15 @@ DAM_COST_MULTIPLIER_A = 7.75204
 DAM_COST_MULTIPLIER_B = 1000000
 DAM_COST_MULTIPLIER_C = 0.049591
 
-class DamMaterial(Enum):
-    rockfill = "Rockfill"
-    earthen = "Earthen"
-    earthen_with_concrete_face = "Earthen with concrete face"
-    rockfill_with_concrete_face = "Rockfill with concrete face"
-    roller_compacted_concrete = "Roller-compacted concrete"
-
 class Dam(LcaComponent, CostModelComponent):
-    height_ft: PositiveFloat
-    length_ft: PositiveFloat
+    height_ft: PositiveFloat = Field(
+        ge=damConstraints['height_ft']['min'],
+        le=damConstraints['height_ft']['max'],
+    )
+    length_ft: PositiveFloat = Field(
+        ge=damConstraints['length_ft']['min'],
+        le=damConstraints['length_ft']['max'],
+    )
     material: DamMaterial
 
     def get_material_gwp(self) -> List[LcaResult]:
@@ -118,8 +118,20 @@ class Dam(LcaComponent, CostModelComponent):
             group_name="reservoirs_dams_waterways",
             quantity=self.volume_cy,
             units="CY",
-            base_unit_cost=self._unit_cost
+            base_unit_cost=self._unit_cost,
+            additional_costs=self._additional_costs
         )]
+
+    def _calculate_volume_cy(
+        self,
+        dam_constant_a: float,
+        dam_constant_b: float,
+        dam_constant_c: float
+    ) -> PositiveFloat:
+        return (
+            (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft + dam_constant_c) *
+            (self.length_ft * DAM_VOLUME_CY_MULTIPLIER)
+        )
 
     # TODO: review dam volume calculations. LCA calculations for volume are
     # much greater than cost model calcs, which are currently used here.
@@ -132,30 +144,19 @@ class Dam(LcaComponent, CostModelComponent):
     @computed_field
     @cached_property
     def volume_cy(self) -> PositiveFloat:
-        # Standard values from C96 in spreadsheet
-        # TODO: Review this values with Stuart, Evan, and Vignesh
-        dam_constant_a = 0.00009
-        dam_constant_b = 0.0039
-        dam_constant_c = 0.0707
-
         if self.material in [DamMaterial.earthen, DamMaterial.earthen_with_concrete_face]:
-            dam_constant_a = 0.0000905
-            dam_constant_b = 0.00386
-            dam_constant_c = 0.0707
+            return self._earthen_volume_cy
         elif self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
-            dam_constant_a = 0.00004
-            dam_constant_b = 0.0099
+            dam_constant_a = 0.0000372
+            dam_constant_b = 0.00993
             dam_constant_c = -0.4173
         elif self.material == DamMaterial.roller_compacted_concrete:
             dam_constant_a = 0.00002
             dam_constant_b = -0.0016
             dam_constant_c = 0.2021
 
-        return (
-            (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft + dam_constant_c) *
-            (self.length_ft * DAM_VOLUME_CY_MULTIPLIER)
-        )
-    
+        return self._calculate_volume_cy(dam_constant_a, dam_constant_b, dam_constant_c)
+
     @computed_field
     @cached_property
     def volume_m3(self) -> PositiveFloat:
@@ -166,12 +167,36 @@ class Dam(LcaComponent, CostModelComponent):
     """
     @computed_field
     @cached_property
+    def _additional_costs(self) -> float:
+        if self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
+            return 39700000
+        return 0
+
+    @computed_field
+    @cached_property
+    def _earthen_volume_cy(self) -> PositiveFloat:
+        # Standard values from C96 in spreadsheet
+        # TODO: Review this values with Stuart, Evan, and Vignesh
+        dam_constant_a = 0.00009
+        dam_constant_b = 0.0039
+        dam_constant_c = 0.0707
+
+        return self._calculate_volume_cy(dam_constant_a, dam_constant_b, dam_constant_c)
+
+    @computed_field
+    @cached_property
     def _unit_cost(self) -> NonNegativeFloat:
-        # TODO what are the significance of the multipliers? Better names?
-        return (
-            (DAM_COST_MULTIPLIER_A * self.volume_cy / DAM_COST_MULTIPLIER_B) /
-            (self.volume_cy / DAM_COST_MULTIPLIER_B - DAM_COST_MULTIPLIER_C)
+        additional_adjustment = 1
+        if self.material in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
+            additional_adjustment = 0.787
+        elif self.material == DamMaterial.roller_compacted_concrete:
+            additional_adjustment = 11.389
+
+        base_earthen_cost = (
+            (DAM_COST_MULTIPLIER_A * self._earthen_volume_cy / DAM_COST_MULTIPLIER_B) /
+            (self._earthen_volume_cy / DAM_COST_MULTIPLIER_B - DAM_COST_MULTIPLIER_C)
         )
+        return base_earthen_cost * additional_adjustment
 
     @computed_field
     @cached_property

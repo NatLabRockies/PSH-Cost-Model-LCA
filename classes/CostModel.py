@@ -6,8 +6,10 @@ from typing import List, Union, Optional
 from pydantic import (
     PositiveFloat,
     NonNegativeFloat,
+    Field,
     field_validator
 )
+from classes.CsvQuery import (CsvQuery, QueryItem)
 from classes.PshFacility import PshFacility
 from classes.facility_components.WaterChannelSteel import DraftTube
 from classes.facility_components.Powerstation import Powerstation
@@ -17,8 +19,6 @@ from classes.facility_components.TransmissionNetwork import TransmissionNetwork
 from classes.facility_components.Land import Land
 from classes.facility_components.WaterSupply import WaterSupply
 from psh_types.cost_model_types import (
-    CsvQuery,
-    QueryItem,
     UsLocation,
     CostModelComponent,
     LocationFactor,
@@ -37,46 +37,122 @@ from psh_types.cost_model_types import (
     TunnelingCondition
 )
 from constants.psh_constants import (
-    MOB_DEMOB,
-    MATERIAL_EQUIPMENT,
-    SALES_TAX,
-    CONTINGENCY,
-    EPC_COST,
-    DEVELOPER_COST,
-    OVERHEAD_PROFIT,
     HIGHWAY_REALIGNMENT_PERCENT
 )
-from constants.conversions import KW_PER_MW, M3_PER_ACRE_FT
+from constants.conversions import KW_PER_MW
+from psh_types.defaults_constraints import defaultsAndConstraints
 
 class CostModel(PshFacility):
     # Cost model-specific fields.
-    location: UsLocation = UsLocation.united_states
-    powerstation_geology: PowerstationGeology = PowerstationGeology.adverse
-    powerstation_location: PowerstationLocation = PowerstationLocation.underground
-    penstock_location: PenstockLocation = PenstockLocation.underground
-    pump_type: PumpType = PumpType.fixed
-    access_roads_length_mi: NonNegativeFloat = 3.61
-    access_tunnel_length_mi: NonNegativeFloat = 1.25
-    access_road_type: AccessRoadType = AccessRoadType.new
-    access_road_terrain: AccessRoadTerrain = AccessRoadTerrain.flat
-    needs_highway_realignment: bool = True
-    tunneling_condition: TunnelingCondition = TunnelingCondition.poor
-    acreage_to_purchase: NonNegativeFloat = 2185
-    needs_water_supply: bool = True
-    water_supply_cost: NonNegativeFloat = 200
-    transmission_voltage_kv: NonNegativeFloat = 500
-    transmission_type: TransmissionType = TransmissionType.double
-    transmission_terrain: TransmissionTerrain = TransmissionTerrain.mountain
-    substation_voltage_kv: PositiveFloat = 500
-    land_acre_cost: Optional[NonNegativeFloat] = None
-    use_inflation_factor: bool = True
-    mob_demob: NonNegativeFloat = MOB_DEMOB
-    material_equipment: NonNegativeFloat = MATERIAL_EQUIPMENT
-    sales_tax: NonNegativeFloat = SALES_TAX
-    contingency: NonNegativeFloat = CONTINGENCY
-    epc_cost: NonNegativeFloat = EPC_COST
-    developer_cost: NonNegativeFloat = DEVELOPER_COST
-    overhead_profit: NonNegativeFloat = OVERHEAD_PROFIT
+    location: UsLocation = Field(
+        default=defaultsAndConstraints['location']['default'],
+    )
+    powerstation_geology: PowerstationGeology = Field(
+        default=defaultsAndConstraints['powerstation_geology']['default'],
+    )
+    powerstation_location: PowerstationLocation = Field(
+        default=defaultsAndConstraints['powerstation_location']['default'],
+    )
+    penstock_location: PenstockLocation = Field(
+        default=defaultsAndConstraints['penstock_location']['default'],
+    )
+    pump_type: PumpType = Field(
+        default=defaultsAndConstraints['pump_type']['default'],
+    )
+    access_roads_length_mi: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['access_roads_length_mi']['default'],
+        ge=defaultsAndConstraints['access_roads_length_mi']['min'],
+        le=defaultsAndConstraints['access_roads_length_mi']['max'],
+    )
+    access_tunnel_length_mi: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['access_tunnel_length_mi']['default'],
+        ge=defaultsAndConstraints['access_tunnel_length_mi']['min'],
+        le=defaultsAndConstraints['access_tunnel_length_mi']['max'],
+    )
+    access_road_type: AccessRoadType = Field(
+        default=defaultsAndConstraints['access_road_type']['default'],
+    )
+    access_road_terrain: AccessRoadTerrain = Field(
+        default=defaultsAndConstraints['access_road_terrain']['default'],
+    )
+    needs_highway_realignment: bool = Field(
+        default=defaultsAndConstraints['needs_highway_realignment']['default'],
+    )
+    tunneling_condition: TunnelingCondition = Field(
+        default=defaultsAndConstraints['tunneling_condition']['default'],
+    )
+    acreage_to_purchase: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['acreage_to_purchase']['default'],
+        ge=defaultsAndConstraints['acreage_to_purchase']['min'],
+        le=defaultsAndConstraints['acreage_to_purchase']['max'],
+    )
+    needs_water_supply: bool = Field(
+        default=defaultsAndConstraints['needs_water_supply']['default'],
+    )
+    water_supply_cost: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['water_supply_cost']['default'],
+        ge=defaultsAndConstraints['water_supply_cost']['min'],
+        le=defaultsAndConstraints['water_supply_cost']['max'],
+    )
+    transmission_voltage_kv: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['transmission_voltage_kv']['default'],
+        ge=defaultsAndConstraints['transmission_voltage_kv']['min'],
+        le=defaultsAndConstraints['transmission_voltage_kv']['max'],
+    )
+    transmission_type: TransmissionType = Field(
+        default=defaultsAndConstraints['transmission_type']['default'],
+    )
+    transmission_terrain: TransmissionTerrain = Field(
+        default=defaultsAndConstraints['transmission_terrain']['default'],
+    )
+    substation_voltage_kv: PositiveFloat = Field(
+        default=defaultsAndConstraints['substation_voltage_kv']['default'],
+        ge=defaultsAndConstraints['substation_voltage_kv']['min'],
+        le=defaultsAndConstraints['substation_voltage_kv']['max'],
+    )
+    land_acre_cost: Optional[NonNegativeFloat] = Field(
+        default=defaultsAndConstraints['land_acre_cost']['default'],
+        ge=defaultsAndConstraints['land_acre_cost']['min'],
+        le=defaultsAndConstraints['land_acre_cost']['max'],
+    )
+    use_inflation_factor: bool = Field(
+        default=defaultsAndConstraints['use_inflation_factor']['default'],
+    )
+    mob_demob: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['mob_demob']['default'],
+        ge=defaultsAndConstraints['mob_demob']['min'],
+        le=defaultsAndConstraints['mob_demob']['max'],
+    )
+    material_equipment: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['material_equipment']['default'],
+        ge=defaultsAndConstraints['material_equipment']['min'],
+        le=defaultsAndConstraints['material_equipment']['max'],
+    )
+    sales_tax: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['sales_tax']['default'],
+        ge=defaultsAndConstraints['sales_tax']['min'],
+        le=defaultsAndConstraints['sales_tax']['max'],
+    )
+    contingency: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['contingency']['default'],
+        ge=defaultsAndConstraints['contingency']['min'],
+        le=defaultsAndConstraints['contingency']['max'],
+    )
+    epc_cost: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['epc_cost']['default'],
+        ge=defaultsAndConstraints['epc_cost']['min'],
+        le=defaultsAndConstraints['epc_cost']['max'],
+    )
+    developer_cost: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['developer_cost']['default'],
+        ge=defaultsAndConstraints['developer_cost']['min'],
+        le=defaultsAndConstraints['developer_cost']['max'],
+    )
+    overhead_profit: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['overhead_profit']['default'],
+        ge=defaultsAndConstraints['overhead_profit']['min'],
+        le=defaultsAndConstraints['overhead_profit']['max'],
+    )
 
     # Cost model-only components.
     draft_tube: DraftTube = DraftTube()
@@ -101,7 +177,7 @@ class CostModel(PshFacility):
         self._load_location_factor()
         return super().model_post_init(__context)
     
-    @field_validator('mob_demob', 'material_equipment', 'sales_tax', 'contingency', 'epc_cost', 'developer_cost', 'overhead_profit', mode='before')
+    @field_validator('mob_demob', 'material_equipment', 'sales_tax', 'contingency', 'epc_cost', 'developer_cost', 'overhead_profit', mode='after')
     def convert_percentage(cls, to_convert) -> float:
         return float(to_convert) / 100
 
@@ -399,7 +475,8 @@ class CostModel(PshFacility):
         epc_cost_result = CostModelResult(
             component_name="epc_cost",
             group_name="indirect_costs",
-            quantity=self.epc_cost * self.material_equipment,
+            # quantity=self.epc_cost * self.material_equipment,
+            quantity=self.epc_cost,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,
@@ -425,7 +502,8 @@ class CostModel(PshFacility):
         overhead_profit_result = CostModelResult(
             component_name="overhead_profit",
             group_name="indirect_costs",
-            quantity=self.overhead_profit * self.material_equipment,
+            # quantity=self.overhead_profit * self.material_equipment,
+            quantity=self.overhead_profit,
             base_unit_cost=initial_total,
             location_factor=1,
             inflation_factor=1,

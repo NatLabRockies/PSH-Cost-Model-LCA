@@ -1,120 +1,51 @@
-import abc, os, errno, csv
-from pathlib import Path
+import abc
 from enum import Enum
-from typing import List, Optional, Union, Literal
+from typing import List, Optional, Union
 from pydantic import (
     BaseModel,
     PositiveInt,
-    PositiveFloat,
     NonNegativeFloat,
     computed_field
 )
 
-CACHE_DIR = "../_cache"
-DATA_DIR = "../data/cost_model"
-
-class QueryItem(BaseModel):
-    column_name: str
-    operand: Literal['<', '<=', '==', '>=', '>']
-    compare_value: Union[str, float, int]
-
-class CsvQuery():
-    def __init__(self, name):
-        self.name = name
-        base_path = Path(__file__).parent
-        csv_filepath = base_path / f"{DATA_DIR}/{name}.csv"
-
-        if not os.path.isfile(csv_filepath):
-            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), csv_filepath)
-        
-        with open(csv_filepath, mode='r') as csv_file:
-            csv_reader = csv.DictReader(csv_file)
-            self.csv_rows = []
-            for row in csv_reader:
-                # Convert numbers to floats.
-                for key in row:
-                    if self.is_numeric(row[key]):
-                        row[key] = float(row[key])
-                    elif row[key] == '':
-                        row[key] = None
-                self.csv_rows.append(row)
-
-    def is_numeric(self, value):
-        try:
-            float(value)
-            return True
-        except ValueError:
-            return False
-
-    def fetch_matching_data(self, query_items: List[QueryItem]):
-        for row in self.csv_rows:
-            # row_matches_query = False
-            # print(row)
-            matching_cols = 0
-            for query_item in query_items:
-                if query_item.column_name not in row:
-                    raise Exception(f"Could not find {query_item.column_name} in '{self.name}' file")
-
-                row_value = row[query_item.column_name]
-
-                if query_item.operand == '<' and (row_value == None or row_value < query_item.compare_value):
-                    # print(f"{row_value} matches < {query_item.compare_value}")
-                    matching_cols += 1
-                elif query_item.operand == '<=' and (row_value == None or row_value <= query_item.compare_value):
-                    # print(f"{row_value} matches <= {query_item.compare_value}")
-                    matching_cols += 1
-                elif query_item.operand == '==' and row_value == query_item.compare_value:
-                    # print(f"{row_value} matches == {query_item.compare_value}")
-                    matching_cols += 1
-                elif query_item.operand == '>=' and (row_value == None or row_value >= query_item.compare_value):
-                    # print(f"{row_value} matches >= {query_item.compare_value}")
-                    matching_cols += 1
-                elif query_item.operand == '>' and (row_value == None or row_value > query_item.compare_value):
-                    # print(f"{row_value} matches > {query_item.compare_value}")
-                    matching_cols += 1
-            
-            if len(query_items) == matching_cols:
-                return row
-        return None
-
-class PowerstationGeology(Enum):
+class PowerstationGeology(str, Enum):
     average = "Average"
     adverse = "Adverse"
 
-class PowerstationLocation(Enum):
+class PowerstationLocation(str, Enum):
     underground = "Underground"
     surface = "Surface"
 
-class PenstockLocation(Enum):
+class PenstockLocation(str, Enum):
     underground = "Underground"
     surface = "Surface"
 
-class IntakeType(Enum):
+class IntakeType(str, Enum):
     horizontal = "Horizontal"
     vertical = "Vertical"
 
-class TunnelingCondition(Enum):
+class TunnelingCondition(str, Enum):
     average = "Average"
     poor = "Poor"
 
-class PumpType(Enum):
+class PumpType(str, Enum):
     fixed = "Fixed-Speed"
     variable = "Variable-Speed"
 
-class AccessRoadTerrain(Enum):
+class AccessRoadTerrain(str, Enum):
     flat = "Flat"
     steep = "Steep"
     mild = "Mild"
 
-class AccessRoadType(Enum):
+class AccessRoadType(str, Enum):
     rebuild = "Rebuild"
     new = "New"
 
-class TransmissionType(Enum):
+class TransmissionType(str, Enum):
     single = "Single"
     double = "Double"
 
-class TransmissionTerrain(Enum):
+class TransmissionTerrain(str, Enum):
     desert = "Desert"
     flat = "Flat"
     farmland = "Farmland"
@@ -125,7 +56,7 @@ class TransmissionTerrain(Enum):
     suburban = "Suburban"
     urban = "Urban"
 
-class UsLocation(Enum):
+class UsLocation(str, Enum):
     alabama = "Alabama"
     alaska = "Alaska"
     arizona = "Arizona"
@@ -189,6 +120,7 @@ class CostModelResult(BaseModel):
     location_factor: NonNegativeFloat = 0
     inflation_factor: NonNegativeFloat = 0
     market_adjustment_factor: NonNegativeFloat = 0
+    additional_costs: float = 0
 
     @computed_field
     @property
@@ -203,7 +135,7 @@ class CostModelResult(BaseModel):
     @computed_field
     @property
     def total_component_cost(self) -> NonNegativeFloat:
-        return self.adjusted_unit_cost * self.quantity
+        return self.adjusted_unit_cost * self.quantity + self.additional_costs
 
 class CostModelContext(BaseModel):
     penstock_dia_ft: NonNegativeFloat = 0
@@ -359,48 +291,6 @@ class OutputSpecifications(BaseModel):
     
     transmission_terrain_multiplier: NonNegativeFloat = 0
     transmission_type_multiplier: NonNegativeFloat = 0
-
-    """
-    Conveyance Length	2.726	miles
-    Avg. Upper Reservoir Volume =	19291	ac-ft
-    Avg. Lower Reservoir Volume =	19560	ac-ft
-    Total Upper Dam Volume =	2388230	CY
-    Total Lower Dam Volume =	690910	CY
-    Active Storage =	16397.35	ac-ft
-    Energy Storage = 	18593	MWh
-    Mean Gen Discharge =	10725	cfs
-    Min Gross Head =	1092	feet
-    Mean Gross Head =	1326	feet
-X    Min Gen Discharge =	9733	cfs
-    Max Gen Discharge =	11633	cfs
-    Nominal Tunnel Dia =	25.4	feet
-    No. Tunnels =	1	#
-    Adjusted Tunnel Dia =	25.4	feet
-    L/H =	10.9	#
-    Surge Chambers	Yes	#
-X    Min Gen Headloss =	57.1	feet
-    Mean Gen Headloss =	68.3	feet
-    Max Gen Headloss =	79.4	feet
-X    Net Head @ Min Gen Discharge =	1035	feet
-    Net Head @ Mean Gen Discharge =	1258	feet
-    Net Head @ Max Gen Discharge =	1481	feet
-X    Min Plant Gen Power (Firm Capacity) =	750.5	MW
-    Mean Plant Gen Power =	1005.0	MW
-    Max Plant Gen Power =	1283.3	MW
-    No. Units =	4	#
-    Unit Rating =	320.8	MW
-    Max Penstock Velocity =	28	fps
-    Max Draft Tube Tunnel Velocity =	10	fps
-    Penstock Dia =	11	feet
-    Draft Tube Tunnel Dia =	20	feet
-    Pump Time =	22.2	hrs
-    Mean Pump Discharge =	8937	cfs
-    Mean Pump Headloss =	48.7	feet
-    Mean Pump Net Head =	1375	feet
-    Mean Pump Power =	915	MW
-    Tranmission Terrain Multiplier = 	1.75	#
-    Tranmission Type Multiplier =	1.60	#
-    """
 
     def __getitem__(self, item):
         return getattr(self, item)
