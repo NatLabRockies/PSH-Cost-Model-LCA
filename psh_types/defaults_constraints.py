@@ -261,7 +261,7 @@ defaultsAndConstraints = {
         "max": 200
     },
     "max_tunnel_velocity_fps": {
-        "default": 60,
+        "default": 23,
         "min": 0,
         "max": 50
     },
