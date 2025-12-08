@@ -8,44 +8,44 @@ from pydantic import (
     computed_field
 )
 
-class PowerstationGeology(Enum):
+class PowerstationGeology(str, Enum):
     average = "Average"
     adverse = "Adverse"
 
-class PowerstationLocation(Enum):
+class PowerstationLocation(str, Enum):
     underground = "Underground"
     surface = "Surface"
 
-class PenstockLocation(Enum):
+class PenstockLocation(str, Enum):
     underground = "Underground"
     surface = "Surface"
 
-class IntakeType(Enum):
+class IntakeType(str, Enum):
     horizontal = "Horizontal"
     vertical = "Vertical"
 
-class TunnelingCondition(Enum):
+class TunnelingCondition(str, Enum):
     average = "Average"
     poor = "Poor"
 
-class PumpType(Enum):
+class PumpType(str, Enum):
     fixed = "Fixed-Speed"
     variable = "Variable-Speed"
 
-class AccessRoadTerrain(Enum):
+class AccessRoadTerrain(str, Enum):
     flat = "Flat"
     steep = "Steep"
     mild = "Mild"
 
-class AccessRoadType(Enum):
+class AccessRoadType(str, Enum):
     rebuild = "Rebuild"
     new = "New"
 
-class TransmissionType(Enum):
+class TransmissionType(str, Enum):
     single = "Single"
     double = "Double"
 
-class TransmissionTerrain(Enum):
+class TransmissionTerrain(str, Enum):
     desert = "Desert"
     flat = "Flat"
     farmland = "Farmland"
@@ -56,7 +56,7 @@ class TransmissionTerrain(Enum):
     suburban = "Suburban"
     urban = "Urban"
 
-class UsLocation(Enum):
+class UsLocation(str, Enum):
     alabama = "Alabama"
     alaska = "Alaska"
     arizona = "Arizona"
@@ -120,6 +120,7 @@ class CostModelResult(BaseModel):
     location_factor: NonNegativeFloat = 0
     inflation_factor: NonNegativeFloat = 0
     market_adjustment_factor: NonNegativeFloat = 0
+    additional_costs: float = 0
 
     @computed_field
     @property
@@ -134,7 +135,7 @@ class CostModelResult(BaseModel):
     @computed_field
     @property
     def total_component_cost(self) -> NonNegativeFloat:
-        return self.adjusted_unit_cost * self.quantity
+        return self.adjusted_unit_cost * self.quantity + self.additional_costs
 
 class CostModelContext(BaseModel):
     penstock_dia_ft: NonNegativeFloat = 0

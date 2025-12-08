@@ -10,9 +10,8 @@ from pydantic import (
     PositiveInt,
     PositiveFloat,
     NonNegativeFloat,
-    BeforeValidator,
+    AfterValidator,
     Field,
-    model_validator,
     field_validator,
     computed_field,
     ValidationInfo,
@@ -43,22 +42,83 @@ from constants.conversions import (
 )
 
 from constants.psh_constants import *
+from psh_types.defaults_constraints import defaultsAndConstraints
 
 class PshFacility(BaseModel):
     model_types: Set[ModelType] = Field(min_length=1, max_length=2)
-    horizontal_distance_ft: PositiveFloat = Field(gt=0, le=30000)
-    max_gross_head_ft: PositiveFloat = Field(default=1560)
-    transmission_distance_mi: NonNegativeFloat = Field(default=13.5)
-    generation_time_hrs: NonNegativeFloat = Field(default=GENERATION_TIME_HRS)
-    round_trip_efficiency: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = ROUND_TRIP_EFFICIENCY
-    active_storage: Annotated[NonNegativeFloat, BeforeValidator(lambda x: float(x) / 100)] = RES_ACTIVE_STORAGE
-    pump_time_ratio: NonNegativeFloat = PUMP_TIME_RATIO
-    hmin_hmax: NonNegativeFloat = HMIN_HMAX
-    hazen_williams_c: NonNegativeFloat = HAZEN_WILLIAMS_C
-    max_tunnel_velocity_fps: NonNegativeFloat = MAX_TUNNEL_VELOCITY_FPS
-    max_tunnel_diameter_ft: NonNegativeFloat = MAX_TUNNEL_DIA_FT
-    max_unit_capacity_mw: NonNegativeFloat = MAX_UNIT_CAPACITY_MW
-    min_num_units: PositiveInt = MIN_NUM_UNITS
+    horizontal_distance_ft: PositiveFloat = Field(
+        default=defaultsAndConstraints['horizontal_distance_ft']['default'],
+        ge=defaultsAndConstraints['horizontal_distance_ft']['min'],
+        le=defaultsAndConstraints['horizontal_distance_ft']['max'],
+    )
+    max_gross_head_ft: PositiveFloat = Field(
+        default=defaultsAndConstraints['max_gross_head_ft']['default'],
+        ge=defaultsAndConstraints['max_gross_head_ft']['min'],
+        le=defaultsAndConstraints['max_gross_head_ft']['max'],
+    )
+    generation_time_hrs: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['generation_time_hrs']['default'],
+        ge=defaultsAndConstraints['generation_time_hrs']['min'],
+        le=defaultsAndConstraints['generation_time_hrs']['max'],
+    )
+    active_storage: Annotated[
+        NonNegativeFloat,
+        Field(
+            default=defaultsAndConstraints['active_storage']['default'],
+            ge=defaultsAndConstraints['active_storage']['min'],
+            le=defaultsAndConstraints['active_storage']['max'],
+        ),
+        AfterValidator(lambda x: float(x) / 100)
+    ]
+    pump_time_ratio: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['pump_time_ratio']['default'],
+        ge=defaultsAndConstraints['pump_time_ratio']['min'],
+        le=defaultsAndConstraints['pump_time_ratio']['max'],
+    )
+    round_trip_efficiency: Annotated[
+        NonNegativeFloat,
+        Field(
+            default=defaultsAndConstraints['round_trip_efficiency']['default'],
+            ge=defaultsAndConstraints['round_trip_efficiency']['min'],
+            le=defaultsAndConstraints['round_trip_efficiency']['max'],
+        ),
+        AfterValidator(lambda x: float(x) / 100)
+    ]
+    transmission_distance_mi: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['transmission_distance_mi']['default'],
+        ge=defaultsAndConstraints['transmission_distance_mi']['min'],
+        le=defaultsAndConstraints['transmission_distance_mi']['max'],
+    )
+    hmin_hmax: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['hmin_hmax']['default'],
+        ge=defaultsAndConstraints['hmin_hmax']['min'],
+        le=defaultsAndConstraints['hmin_hmax']['max'],
+    )
+    hazen_williams_c: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['hazen_williams_c']['default'],
+        ge=defaultsAndConstraints['hazen_williams_c']['min'],
+        le=defaultsAndConstraints['hazen_williams_c']['max'],
+    )
+    max_tunnel_velocity_fps: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['max_tunnel_velocity_fps']['default'],
+        ge=defaultsAndConstraints['max_tunnel_velocity_fps']['min'],
+        le=defaultsAndConstraints['max_tunnel_velocity_fps']['max'],
+    )
+    max_tunnel_diameter_ft: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['max_tunnel_diameter_ft']['default'],
+        ge=defaultsAndConstraints['max_tunnel_diameter_ft']['min'],
+        le=defaultsAndConstraints['max_tunnel_diameter_ft']['max'],
+    )
+    max_unit_capacity_mw: NonNegativeFloat = Field(
+        default=defaultsAndConstraints['max_unit_capacity_mw']['default'],
+        ge=defaultsAndConstraints['max_unit_capacity_mw']['min'],
+        le=defaultsAndConstraints['max_unit_capacity_mw']['max'],
+    )
+    min_num_units: PositiveInt = Field(
+        default=defaultsAndConstraints['min_num_units']['default'],
+        ge=defaultsAndConstraints['min_num_units']['min'],
+        le=defaultsAndConstraints['min_num_units']['max'],
+    )
     upper_reservoir: UpperReservoir
     lower_reservoir: LowerReservoir
 

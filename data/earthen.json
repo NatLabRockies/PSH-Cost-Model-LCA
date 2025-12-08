@@ -1,0 +1,72 @@
+{
+	"access_road_terrain": "Flat",
+	"access_road_type": "New",
+	"access_roads_length_mi": 3.61,
+	"access_tunnel_length_mi": 1.25,
+	"acreage_to_purchase": 2185,
+	"active_storage": 85,
+	"contingency": 33,
+	"developer_cost": 3,
+	"epc_cost": 28,
+	"generation_time_hrs": 18.5,
+	"hazen_williams_c": 90,
+	"hmin_hmax": 0.7,
+	"horizontal_distance_ft": 14394,
+	"id": "63ed1112-99e7-41ee-9505-3c62f876ed30",
+	"land_acre_cost": 3093.33,
+	"location": "United States",
+	"lower_reservoir": {
+		"dam": {
+			"height_ft": 60,
+			"length_ft": 1100,
+			"material": "Earthen"
+		},
+		"intake_type": "Horizontal",
+		"liner_material": "Geomembrane Single Liner",
+		"surface_area_acre": 163,
+		"volume_acft": 19560
+	},
+	"material_equipment": 100,
+	"max_gross_head_ft": 1560,
+	"max_tunnel_diameter_ft": 35,
+	"max_tunnel_velocity_fps": 23,
+	"max_unit_capacity_mw": 350,
+	"min_num_units": 2,
+	"mob_demob": 5,
+	"model_types": [
+		"Life Cycle Assessment",
+		"Cost Model"
+	],
+	"name": "Earthen",
+	"needs_highway_realignment": 1,
+	"needs_water_supply": 0,
+	"overhead_profit": 7,
+	"penstock_location": "Underground",
+	"plant_lifetime": "80",
+	"powerstation_geology": "Average",
+	"powerstation_location": "Underground",
+	"pump_time_ratio": 1.2,
+	"pump_type": "Fixed-Speed",
+	"round_trip_efficiency": 85,
+	"sales_tax": 6,
+	"stored_elec_grid_mix": "Midcase",
+	"substation_voltage_kv": 500,
+	"transmission_distance_mi": 13.5,
+	"transmission_terrain": "Mountain",
+	"transmission_type": "Double",
+	"transmission_voltage_kv": 500,
+	"tunneling_condition": "Average",
+	"upper_reservoir": {
+		"dam": {
+			"height_ft": 120,
+			"length_ft": 1300,
+			"material": "Earthen"
+		},
+		"intake_type": "Vertical",
+		"liner_material": "Geomembrane Single Liner",
+		"surface_area_acre": 191,
+		"volume_acft": 19291
+	},
+	"use_inflation_factor": 1,
+	"water_supply_cost": 200
+}

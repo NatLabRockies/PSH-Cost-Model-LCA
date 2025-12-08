@@ -10,6 +10,23 @@ class ModelType(Enum):
     lca = "Life Cycle Assessment"
     cost_model = "Cost Model"
 
+class LinerMaterial(str, Enum):
+    unlined = "Unlined"
+    asphalt_single = "Asphalt Single Liner"
+    asphalt_double = "Asphalt Double Liner"
+    geomembrane_single = "Geomembrane Single Liner"
+    geomembrane_double = "Geomembrane Double Liner"
+    clay = "Clay"
+    concrete = "Concrete"
+    # TODO: add HDPE
+
+class DamMaterial(str, Enum):
+    rockfill = "Rockfill"
+    earthen = "Earthen"
+    earthen_with_concrete_face = "Earthen with concrete face"
+    rockfill_with_concrete_face = "Rockfill with concrete face"
+    roller_compacted_concrete = "Roller-compacted concrete"
+
 class OutputItem(BaseModel):
     item_key: str
     label: str

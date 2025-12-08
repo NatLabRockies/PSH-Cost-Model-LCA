@@ -2,17 +2,18 @@
 PSH facility reservoir component with functions to compute LCA and cost model.
 """
 import math, abc
-from enum import Enum
 from functools import cached_property
 from typing import ClassVar, Dict, List, Union
 from collections import defaultdict
 from pydantic import (
     PositiveFloat,
+    Field,
     computed_field,
 )
 from classes.CsvQuery import (CsvQuery, QueryItem)
 from classes.facility_components.Dam import Dam
-from psh_types.gen_psh_types import ModelType
+from psh_types.defaults_constraints import reservoirConstraints
+from psh_types.gen_psh_types import LinerMaterial
 from psh_types.lca_types import (
     LcaResult,
     LcaComponent,
@@ -71,16 +72,6 @@ GEOMEMBRANE_LINER_THICKNESS = 0.0381
 LINER_MULTIPLIER_A = 2
 LINER_MULTIPLIER_B = (1/3)
 
-class LinerMaterial(Enum):
-    unlined = "Unlined"
-    asphalt_single = "Asphalt Single Liner"
-    asphalt_double = "Asphalt Double Liner"
-    geomembrane_single = "Geomembrane Single Liner"
-    geomembrane_double = "Geomembrane Double Liner"
-    clay = "Clay"
-    concrete = "Concrete"
-    # TODO: add HDPE
-
 annualFillGwpPerGridMix = defaultdict(defaultdict)
 annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.midcase] = WATER_ANNUAL_MAKEUP_MIDCASE_80_GWP_M3
 annualFillGwpPerGridMix[PlantLifetime.eighty_years][GridMix.zero_by_35] = WATER_ANNUAL_MAKEUP_0BY35_80_GWP_M3
@@ -102,8 +93,14 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
     # TODO: add the calculations for reservoir liner
 
     dam: Dam
-    volume_acft: PositiveFloat
-    surface_area_acre: PositiveFloat
+    volume_acft: PositiveFloat = Field(
+        ge=reservoirConstraints['volume_acft']['min'],
+        le=reservoirConstraints['volume_acft']['max'],
+    )
+    surface_area_acre: PositiveFloat = Field(
+        ge=reservoirConstraints['surface_area_acre']['min'],
+        le=reservoirConstraints['surface_area_acre']['max'],
+    )
     intake_type: IntakeType
     liner_material: LinerMaterial
 
