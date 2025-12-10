@@ -221,7 +221,7 @@ defaultsAndConstraints = {
         "max": 100
     },
     "material_equipment": {
-        "default": 85,
+        "default": 75,
         "min": 1,
         "max": 100
     },
