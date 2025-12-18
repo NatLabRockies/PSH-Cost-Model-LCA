@@ -43,7 +43,7 @@ damConstraints = {
 
 defaultsAndConstraints = {
     "horizontal_distance_ft": {
-        "default": 14394,
+        "default": 14500,
         "min": 100,
         "max": 100000
     },
@@ -79,12 +79,12 @@ defaultsAndConstraints = {
         "default": GridMix.midcase,
     },
     "upper_reservoir_volume_acft": {
-        "default": 19291,
+        "default": 19300,
         "min": reservoirConstraints["volume_acft"]["min"],
         "max": reservoirConstraints["volume_acft"]["max"]
     },
     "upper_reservoir_surface_area_acre": {
-        "default": 191,
+        "default": 190,
         "min": reservoirConstraints["surface_area_acre"]["min"],
         "max": reservoirConstraints["surface_area_acre"]["min"]
     },
@@ -108,12 +108,12 @@ defaultsAndConstraints = {
         "default": DamMaterial.earthen,
     },
     "lower_reservoir_volume_acft": {
-        "default": 19560,
+        "default": 19600,
         "min": reservoirConstraints["volume_acft"]["min"],
         "max": reservoirConstraints["volume_acft"]["max"]
     },
     "lower_reservoir_surface_area_acre": {
-        "default": 163,
+        "default": 160,
         "min": reservoirConstraints["surface_area_acre"]["min"],
         "max": reservoirConstraints["surface_area_acre"]["min"]
     },
@@ -142,7 +142,7 @@ defaultsAndConstraints = {
         "max": 500
     },
     "transmission_distance_mi": {
-        "default": 13.5,
+        "default": 13,
         "min": 1,
         "max": 100
     },
@@ -161,7 +161,7 @@ defaultsAndConstraints = {
         "default": UsLocation.united_states
     },
     "acreage_to_purchase": {
-        "default": 2185,
+        "default": 2200,
         "min": 0,
         "max": 50000
     },
@@ -183,7 +183,7 @@ defaultsAndConstraints = {
         "default": PenstockLocation.underground,
     },
     "access_roads_length_mi": {
-        "default": 3.61,
+        "default": 4,
         "min": 0,
         "max": 100
     },
