@@ -37,7 +37,7 @@ def processErrors(errors):
     return processedErrors
 
 def main():
-    parser = argparse.ArgumentParser(description='Run the PSH Cost Model')
+    parser = argparse.ArgumentParser(description='Run the PSH Cost Model and LCA')
     input_group = parser.add_mutually_exclusive_group(required=True)
     input_group.add_argument('-f', '--file', dest='inputFile', help='The JSON file of project inputs')
     input_group.add_argument('-r', '--raw', dest='rawProjectInputs', help='Raw JSON string inputs')
