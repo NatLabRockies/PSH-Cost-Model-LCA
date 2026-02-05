@@ -12,14 +12,13 @@
 	"hazen_williams_c": 90,
 	"hmin_hmax": 0.7,
 	"horizontal_distance_ft": 14394,
-	"id": "63ed1112-99e7-41ee-9505-3c62f876ed30",
 	"land_acre_cost": 3093.33,
 	"location": "United States",
 	"lower_reservoir": {
 		"dam": {
 			"height_ft": 60,
 			"length_ft": 1100,
-			"material": "Earthen"
+			"material": "Rockfill"
 		},
 		"intake_type": "Horizontal",
 		"liner_material": "Geomembrane Single Liner",
@@ -37,7 +36,7 @@
 		"Life Cycle Assessment",
 		"Cost Model"
 	],
-	"name": "Earthen",
+	"name": "RCC",
 	"needs_highway_realignment": 1,
 	"needs_water_supply": 0,
 	"overhead_profit": 7,
@@ -45,7 +44,7 @@
 	"plant_lifetime": "80",
 	"powerstation_geology": "Average",
 	"powerstation_location": "Underground",
-	"pump_time_ratio": 1.2,
+	"pump_time_ratio": 1,
 	"pump_type": "Fixed-Speed",
 	"round_trip_efficiency": 85,
 	"sales_tax": 6,
@@ -60,7 +59,7 @@
 		"dam": {
 			"height_ft": 120,
 			"length_ft": 1300,
-			"material": "Earthen"
+			"material": "Rockfill"
 		},
 		"intake_type": "Vertical",
 		"liner_material": "Geomembrane Single Liner",
