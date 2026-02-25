@@ -60,8 +60,6 @@ SYSTEM_COPPER_CONSTANT_E = 0.0174875
 SYSTEM_ELEC_CONSTANT = 72900
 
 class LifeCycleAssessment(PshFacility):
-    # TODO: review where LCA powerhouse calculations go...
-
     # LCA-specific required fields.
     plant_lifetime: PlantLifetime = Field(default=defaultsAndConstraints['plant_lifetime']['default'])
     stored_elec_grid_mix: GridMix = Field(default=defaultsAndConstraints['stored_elec_grid_mix']['default'])
@@ -81,8 +79,6 @@ class LifeCycleAssessment(PshFacility):
 
     def get_results(self):
         self._get_ghg_for_materials()
-        # print(self._raw_output)
-        # TODO: create table output
         return self._raw_output.model_dump_json()
     
     @computed_field
@@ -101,7 +97,6 @@ class LifeCycleAssessment(PshFacility):
         """
         Set the LCA-specific context for child components.
         """
-        # TODO can this be cleaned up/ more efficient?
         lca_context = LcaContext(
             plant_lifetime=self.plant_lifetime,
             stored_elec_grid_mix=self.stored_elec_grid_mix,
@@ -207,7 +202,6 @@ class LifeCycleAssessment(PshFacility):
         Return:
         float: value of GHG calculation
         """
-        # TODO: avoid using float() here
         return total_gwp / (self.annual_generation * float(self.plant_lifetime.value)) * GWP_G_KWH_MULTIPLIER
     
     def _add_ghg_to_totals(self, ghg: PositiveFloat, result: LcaResult) -> None:
@@ -241,9 +235,6 @@ class LifeCycleAssessment(PshFacility):
         ))
 
         # Material: copper
-        # TODO: the database calcs seem to be wrong here? It's using "0.1399 * 2.5 * 0.05"
-        # which equals = 0.0174875, but the fact sheet calculations shows 0.3672375 which comes 
-        # from "0.1399 * 2.5 * 1.05"
         copper_kg = (
             (SYSTEM_COPPER_CONSTANT_A * self.unit_rating_mw - SYSTEM_COPPER_CONSTANT_B) +
             (SYSTEM_COPPER_CONSTANT_C * self.unit_rating_mw - SYSTEM_COPPER_CONSTANT_D)

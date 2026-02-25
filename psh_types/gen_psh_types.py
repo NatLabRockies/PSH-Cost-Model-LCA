@@ -18,7 +18,6 @@ class LinerMaterial(str, Enum):
     geomembrane_double = "Geomembrane Double Liner"
     clay = "Clay"
     concrete = "Concrete"
-    # TODO: add HDPE
 
 class DamMaterial(str, Enum):
     rockfill = "Rockfill"

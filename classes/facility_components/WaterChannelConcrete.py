@@ -31,7 +31,6 @@ CONCRETE_CONSTANT = 0.6667
 STEEL_CONSTANT_HEAD_TAILRACE = 0.01
 
 class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
-    # TODO: this will load for LCA as well... move to conditional.
     # Non-mutable, class vars
     cost_factors_data: ClassVar[CsvQuery] = CsvQuery('tunnel-unit-cost-factors')
 
@@ -70,7 +69,6 @@ class WaterChannelConcrete(LcaComponent, CostModelComponent, abc.ABC):
         ))
         return results
     
-    # def _get_matching_cost_factor(self, conveyance_length_mi) -> pd.DataFrame:
     def _get_matching_cost_factor(self, conveyance_length_mi) -> dict:
         matched_factors = self.cost_factors_data.fetch_matching_data([
             QueryItem(column_name='tunneling_condition', operand='==', compare_value=self.cost_model_context.tunneling_condition.value),
@@ -158,7 +156,7 @@ class Headrace(WaterChannelConcrete):
     @computed_field
     @cached_property
     def _vertical_shaft_unit_cost(self) -> NonNegativeFloat:
-        # TODO: move 186.57 and 27.143 to usefully named constants
+        # TODO: move 186.57 and 27.143 to usefully named constants. Review with Evan
         return self.cost_model_context.adjusted_tunnel_dia_ft * 186.57 + 27.143
 
 class Tailrace(WaterChannelConcrete):

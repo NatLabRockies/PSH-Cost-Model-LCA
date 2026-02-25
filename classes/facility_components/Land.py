@@ -28,7 +28,7 @@ class Land(CostModelComponent):
         if self.cost_model_context.acreage_to_purchase:
             return self.cost_model_context.acreage_to_purchase
 
-        # TODO: is this needed? If so, what are 1.1 and 2.47105?
+        # TODO: is this needed? If so, what are 1.1 and 2.47105? Review with Evan
         return (
             1.1 * self.cost_model_context.upper_res_hectares * 2.47105 +
             self.cost_model_context.lower_res_hectares * 2.47105

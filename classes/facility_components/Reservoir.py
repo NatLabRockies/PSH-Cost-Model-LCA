@@ -63,7 +63,6 @@ RESERVOIR_LINER_MATERIAL_MULTIPLIER_ASPHALT_CONCRETE = 0.375
 RESERVOIR_LINER_DENSITY_GEOMEMBRANE = 0.5
 RESERVOIR_LINER_MATERIAL_MULTIPLIER_GEOMEMBRANE = 1
 RESERVOIR_LINER_DENSITY_CLAY = 1700
-# TODO: this is showing 1.5/4/4*6 in the database, which is 0.5625
 RESERVOIR_LINER_MATERIAL_MULTIPLIER_CLAY = 0.25
 RESERVOIR_LINER_DENSITY_CONCRETE = 1
 RESERVOIR_LINER_MATERIAL_MULTIPLIER_CONCRETE = 0.375
@@ -89,9 +88,6 @@ costPerLinerMaterial[LinerMaterial.clay] = 5.0
 costPerLinerMaterial[LinerMaterial.concrete] = 5.56
 
 class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
-    # TODO: review liner density and multiplier. What about unlined?
-    # TODO: add the calculations for reservoir liner
-
     dam: Dam
     volume_acft: PositiveFloat = Field(
         ge=reservoirConstraints['volume_acft']['min'],
@@ -112,7 +108,8 @@ class Reservoir(LcaComponent, CostModelComponent, abc.ABC):
 
     # Dictionary of mapped GWP for various inputs.
     emissions_multiplier_per_efficiency: ClassVar[EmissionsMultipliersPerEfficiency] = EmissionsMultipliersPerEfficiency()
-    # TODO: should the double layer values also double the the GWP?
+    # TODO: should the double layer values also double the the GWP? review with Evan
+    # Double layers should actually double the value ... right???
     gwp_per_liner_material: ClassVar[Dict[LinerMaterial, float]] = {
         LinerMaterial.asphalt_single: RESERVOIR_LINER_ASPHALT_GWP_KG,
         LinerMaterial.asphalt_double: RESERVOIR_LINER_ASPHALT_GWP_KG,

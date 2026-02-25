@@ -142,13 +142,9 @@ class PshFacility(BaseModel):
         Compute num_tunnels outside of computed_property to avoid
         recursive loop.
         """
-        # TODO: what are 4 and 0.5 in this case? Move to constants.
+        # TODO: what are 4 and 0.5 in this case? Move to constants. Get clarity from Evan/Stuart
         self.tunnel_dia_ft = ((self.max_gen_discharge_cfs / self.max_tunnel_velocity_fps) * 4 / math.pi) ** 0.5
         num_tunnels = math.ceil(self.tunnel_dia_ft / self.max_tunnel_diameter_ft)
-        # TODO: reivew this with Evan to see if the num_tunnels should use more complex calculation.
-        # num_units = self.num_units
-        # if num_units / num_tunnels > MAX_NUM_TUNNELS:
-        #     num_tunnels = math.ceil(num_units / MAX_NUM_TUNNELS)
         self.num_tunnels = num_tunnels
         return super().model_post_init(__context)
     
@@ -175,14 +171,7 @@ class PshFacility(BaseModel):
     @computed_field
     @property
     def annual_generation(self) -> PositiveFloat:
-        # max_annual_gen = (capacity*8760)/(1+(1/pump_turbine_efficiency))
-        # TODO: review max output percent. A facility can produce all day every day, so what (in theory)
-        # is the maximum percentage of hours a facility could run?
         return self.mean_gen_power_mw * HOURS_PER_YEAR * MAX_OUTPUT_PERCENT / MWH_PER_GWH
-
-    # Skipped fields
-    # TODO: review this to see if they are needed
-    # min_gen_discharge_cfs
 
     @computed_field
     @cached_property
@@ -228,7 +217,7 @@ class PshFacility(BaseModel):
     @computed_field(alias="upper_tunnel_length_ft")
     @cached_property
     def tailrace_length_ft(self) -> NonNegativeFloat:
-        # TODO: what are 0.25, 200 and 0.5 in this case? Move to constants.
+        # TODO: what are 0.25, 200 and 0.5 in this case? Move to constants. Review with Evan
         return (self.horizontal_distance_ft - (self.max_gross_head_ft * 0.25 + 200)) * 0.5
     
     @computed_field
@@ -244,13 +233,13 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def max_gen_discharge_cfs(self) -> NonNegativeFloat:
-        # TODO: what is 0.5 here?
+        # TODO: what is 0.5 here? Review with Evan
         return (self.max_gross_head_ft / self.mean_gross_head_ft) ** 0.5 * self.mean_gen_discharge_cfs
 
     @computed_field
     @cached_property
     def min_gen_discharge_cfs(self) -> NonNegativeFloat:
-        # TODO: what is 0.5 here?
+        # TODO: what is 0.5 here? Review with Evan
         return (self.min_gross_head_ft / self.mean_gross_head_ft) ** 0.5 * self.mean_gen_discharge_cfs
 
     @computed_field
@@ -266,7 +255,7 @@ class PshFacility(BaseModel):
     @computed_field
     @cached_property
     def draft_tube_length_ft(self) -> NonNegativeFloat:
-        # TODO: what is 200 in this case? Move to constant.
+        # TODO: what is 200 in this case? Move to constant. Review with Evan
         return self.num_units * 200
 
     @computed_field
@@ -288,7 +277,7 @@ class PshFacility(BaseModel):
     @computed_field
     @property
     def adjusted_tunnel_dia_ft(self) -> NonNegativeFloat:
-        # TODO: what are 4 and 0.5 in this case? Move to constants.
+        # TODO: what are 4 and 0.5 in this case? Move to constants. Review with Evan
         return (((self.max_gen_discharge_cfs / self.num_tunnels) / self.max_tunnel_velocity_fps) * 4 / math.pi) ** 0.5
 
     @computed_field
@@ -329,7 +318,7 @@ class PshFacility(BaseModel):
     @computed_field
     @property
     def max_gen_power_mw(self) -> NonNegativeFloat:
-        # TODO: what is 4 in this case? Move to constant.
+        # TODO: what is 4 in this case? Move to constant. Review with Evan
         return (
             self.max_gen_net_head_ft * self.max_gen_discharge_cfs * self.p_t_efficiency * GRAVITY_ACCELERATION_M_PER_SEC *
             WATER_DENSITY_KG_PER_M2 / W_PER_MW / FT_PER_M ** 4
@@ -400,8 +389,8 @@ class PshFacility(BaseModel):
     @computed_field
     @property
     def penstock_dia_ft(self) -> NonNegativeFloat:
-        # TODO: what are 4 and 0.5 in this case? Move to constants.
-        # TODO: spreadsheet seems to us num_tunnels rather than num_units
+        # TODO: what are 4 and 0.5 in this case? Move to constants. Review with Evan
+        # TODO: spreadsheet seems to use num_tunnels rather than num_units - review with Evan.
         return (((self.max_gen_discharge_cfs / self.num_units) / self.max_penstock_velocity_fps) * 4 / math.pi) ** 0.5
 
     @computed_field
@@ -412,11 +401,11 @@ class PshFacility(BaseModel):
     @computed_field
     @property
     def draft_tube_dia_ft(self) -> NonNegativeFloat:
-        # TODO: what are 4 and 0.5 in this case? Move to constants.
+        # TODO: what are 4 and 0.5 in this case? Move to constants. Review with Evan
         return (self.max_gen_discharge_cfs / (self.num_units * self.max_draft_tube_velocity_fps) * 4 / math.pi) ** 0.5
 
     @computed_field
     @property
     def penstock_length_ft(self) -> NonNegativeFloat:
-        # TODO: what is 0.25 in this case? Move to constant.
+        # TODO: what is 0.25 in this case? Move to constant. Review with Evan
         return self.mean_gross_head_ft * self.num_units * 0.25
