@@ -132,9 +132,6 @@ class Dam(LcaComponent, CostModelComponent):
             (dam_constant_a * self.height_ft ** 2 + dam_constant_b * self.height_ft + dam_constant_c) *
             (self.length_ft * DAM_VOLUME_CY_MULTIPLIER)
         )
-
-    # TODO: review dam volume calculations. LCA calculations for volume are
-    # much greater than cost model calcs, which are currently used here.
     
     @computed_field
     @cached_property
@@ -175,8 +172,7 @@ class Dam(LcaComponent, CostModelComponent):
     @computed_field
     @cached_property
     def _earthen_volume_cy(self) -> PositiveFloat:
-        # Standard values from C96 in spreadsheet
-        # TODO: Review this values with Stuart, Evan, and Vignesh
+        # TODO: continue to ensure these values are accurate (ongoing)
         dam_constant_a = 0.00009
         dam_constant_b = 0.0039
         dam_constant_c = 0.0707
@@ -204,7 +200,6 @@ class Dam(LcaComponent, CostModelComponent):
         if self.material not in [DamMaterial.earthen_with_concrete_face, DamMaterial.rockfill_with_concrete_face]:
             return 0
         
-        # TODO: can these constants be changed to apply to meters?
         total_concrete_face_ft3 = (
             ((CONCRETE_FACE_CONSTANT_A + CONCRETE_FACE_CONSTANT_B * self.height_ft) * 
                 CONCRETE_FACE_CONSTANT_C * self.height_ft * self.length_ft
@@ -241,8 +236,6 @@ class Dam(LcaComponent, CostModelComponent):
     def _sand_and_gravel_kg(self) -> NonNegativeFloat:
         if self.material not in [DamMaterial.rockfill, DamMaterial.rockfill_with_concrete_face]:
             return 0
-        # TODO: which constant should be used? 
-        # TONS_LIMESTONE_PER_M3 = 2.56 (from database) or tons soil/m3 = 90.4 (from fact sheet)
         return TONS_LIMESTONE_PER_M3 * self.volume_m3 / TONS_PER_KG
     
     @computed_field
@@ -250,13 +243,10 @@ class Dam(LcaComponent, CostModelComponent):
     def _soil_kg(self) -> NonNegativeFloat:
         if self.material not in [DamMaterial.earthen, DamMaterial.earthen_with_concrete_face]:
             return 0
-        # TODO: which constant should be used?
-        # TONS_GRAVEL_PER_M3 = 1.68 (from database) or tons soil/m3 = 53.9 (from fact sheet)
         return TONS_GRAVEL_PER_M3 * self.volume_m3 / TONS_PER_KG
     
     @computed_field
     @cached_property
     def _riprap_kg(self) -> NonNegativeFloat:
-        # TODO: review thickness and height values? Should these be relative to more than just length?
         riprap_m3 = RIPRAP_EST_THICKNESS_M * RIPRAP_EST_HEIGHT_M * self.length_m
         return riprap_m3 * KG_RIPRAP_PER_M3

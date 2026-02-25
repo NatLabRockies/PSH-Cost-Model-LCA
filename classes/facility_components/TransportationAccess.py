@@ -30,8 +30,7 @@ class TransportationAccess(CostModelComponent):
         )]
 
         access_tunnel_length_ft = self.cost_model_context.access_tunnel_length_mi * FT_PER_MILE
-        # TODO: where do 2489.4 and 0.118 come from?
-        # Access tunnel length = tailrace tunnel length
+        # TODO: where do 2489.4 and 0.118 come from? Review with Evan
         results.append(CostModelResult(
             component_name="access_tunnels",
             group_name="roads_railways_bridges_access",

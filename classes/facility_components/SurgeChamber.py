@@ -52,7 +52,7 @@ class SurgeChamber(LcaComponent, CostModelComponent):
         """
         Function definition from abstract base class CostModelComponent
         """
-        # TODO: where does 0.4 come from?
+        # TODO: where does 0.4 come from? Review with Evan
         return [CostModelResult(
             component_name="surge_chamber",
             group_name="water_conductors",

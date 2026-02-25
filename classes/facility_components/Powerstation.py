@@ -59,7 +59,7 @@ class Powerstation(CostModelComponent):
 
         if self.cost_model_context.mean_gen_power_mw < SM_FACILITY_MW_CUTOFF:
             # Only add pump_motors and generator_turbines for "small" facilities.
-            # TODO: where do  0.7799, 448.83, 0.7442, and 1000 come from?
+            # TODO: where do  0.7799, 448.83, 0.7442, and 1000 come from? Review with Evan
             pm_base_unit_cost = (
                 0.7799 *
                 (self.cost_model_context.mean_pump_discharge_cfs * 448.83) ** 0.7442 * 1000 * 
@@ -84,7 +84,7 @@ class Powerstation(CostModelComponent):
                 raise Exception("Could not find market factors for 2015 and 2022")
 
             market_adjustment_2015_2022 = matched_2022_factors['avg_cpi'] / matched_2015_factors['avg_cpi']
-            # TODO: where do 1051.9 and -0.204 come from?
+            # TODO: where do 1051.9 and -0.204 come from? Review with Evan
             gt_base_unit_cost = (
                 1051.9 *
                 ((max_gen_power_kw / KW_PER_MW) ** -0.204) *

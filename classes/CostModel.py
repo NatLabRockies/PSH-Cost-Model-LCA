@@ -190,7 +190,6 @@ class CostModel(PshFacility):
         """
         Set the Cost Model-specific context for child components.
         """
-        # TODO can this be cleaned up/ more efficient?
         cost_model_context = CostModelContext(
             penstock_dia_ft=self.penstock_dia_ft,
             penstock_length_ft=self.penstock_length_ft,
@@ -377,7 +376,6 @@ class CostModel(PshFacility):
                 raise Exception(f"Could not find inflation/market adjustment factor for {result.component_name}")
             
             cost_factors = CostFactor(**matched_factors)
-            # TODO: do we use equipment cost from location factor?
             result.location_factor = self._location_factor.material_cost / 100
             result.inflation_factor = cost_factors.inflation_factor if self.use_inflation_factor else 1
             result.market_adjustment_factor = cost_factors.market_adjustment_factor
@@ -475,7 +473,6 @@ class CostModel(PshFacility):
         epc_cost_result = CostModelResult(
             component_name="epc_cost",
             group_name="indirect_costs",
-            # quantity=self.epc_cost * self.material_equipment,
             quantity=self.epc_cost,
             base_unit_cost=initial_total,
             location_factor=1,
@@ -502,7 +499,6 @@ class CostModel(PshFacility):
         overhead_profit_result = CostModelResult(
             component_name="overhead_profit",
             group_name="indirect_costs",
-            # quantity=self.overhead_profit * self.material_equipment,
             quantity=self.overhead_profit,
             base_unit_cost=initial_total,
             location_factor=1,

@@ -24,7 +24,7 @@ from constants.conversions import (
 )
 from constants.gwp_material import STEEL_LOW_ALLOY_GWP_KG
 
-# TODO: where does 0.1148 come from?
+# TODO: where does 0.1148 come from? Review with Evan
 STEEL_CONSTANT_PENSTOCK = 0.1148
 
 class WaterChannelSteel(CostModelComponent):
@@ -86,7 +86,7 @@ class Penstock(LcaComponent, WaterChannelSteel):
         )]
 
         if self.cost_model_context.penstock_location == PenstockLocation.surface:
-            # TODO: where does 0.25 come from?
+            # TODO: where does 0.25 come from? Review with Evan
             surface_penstock_length_ft = self.cost_model_context.num_units * self.cost_model_context.mean_gross_head_ft * 0.25
             sp_cost_factors_data = CsvQuery('surface-penstock-unit-cost-factors')
             matched_factors = sp_cost_factors_data.fetch_matching_data([
@@ -94,7 +94,7 @@ class Penstock(LcaComponent, WaterChannelSteel):
                 QueryItem(column_name='max_gross_head_ft_max', operand='>=', compare_value=self.cost_model_context.max_gross_head_ft),
             ])
             cost_factor = SurfacePenstockCostFactor.model_validate(matched_factors)
-            # TODO: where does the 1000 come from?
+            # TODO: where does the 1000 come from? Review with Evan
             sp_unit_cost = cost_factor.multiplier_a * self.cost_model_context.penstock_dia_ft ** cost_factor.power_factor * 1000
             results.append(CostModelResult(
                 component_name="surface_penstocks",
