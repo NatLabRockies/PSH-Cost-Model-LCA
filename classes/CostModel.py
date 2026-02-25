@@ -473,7 +473,6 @@ class CostModel(PshFacility):
         epc_cost_result = CostModelResult(
             component_name="epc_cost",
             group_name="indirect_costs",
-            # quantity=self.epc_cost * self.material_equipment,
             quantity=self.epc_cost,
             base_unit_cost=initial_total,
             location_factor=1,
@@ -500,7 +499,6 @@ class CostModel(PshFacility):
         overhead_profit_result = CostModelResult(
             component_name="overhead_profit",
             group_name="indirect_costs",
-            # quantity=self.overhead_profit * self.material_equipment,
             quantity=self.overhead_profit,
             base_unit_cost=initial_total,
             location_factor=1,
