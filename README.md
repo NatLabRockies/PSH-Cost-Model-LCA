@@ -1,10 +1,10 @@
-# Pump Storage Hydropower (PSH) Cost Model and Life Cycle Assessment (LCA)
-The PSH Cost Model and LCA script provides a detailed cost estimate of constructing a new PSH facility and an estimate of greenhouse gas emissions over the lifetime of the plant.
+# Pumped Storage Hydropower (PSH) Cost Model and Life Cycle Assessment (LCA)
+The PSH Cost Model and LCA script provides a detailed cost estimate for constructing a new PSH facility and an estimate of greenhouse gas emissions over the lifetime of the plant.
 
 ## Usage
 To get a list of the default values and constraints, use the `--defaults-constraints` flag. This does not require inputs.
 
-For all other options, inputs must be provided and in a raw JSON format or a user-provided JSON file.
+For all other options, inputs must be provided and they must be in a raw JSON format or a user-provided JSON file.
 
 ```
 usage: psh-cost-model-lca [-h] (-f INPUTFILE | -r RAWPROJECTINPUTS | --defaults-constraints | --no-defaults-constraints) (-o OUTPUTFILE | -p) [-g | --get-details | --no-get-details]
@@ -54,7 +54,7 @@ The following inputs are required to use one or more values from the listed opti
 | `upper/lower_reservoir.dam.material` | `"Rockfill"` or `"Earthen"` or `"Earthen with concrete face"` or `"Rockfill with concrete face"` or `"Roller-compacted concrete"` |
 
 ### Outputs
-The script creates a JSON object containing the a `data` object with results and an `error` object if any errors have occured. The `data` object contains the following:
+The script creates a JSON object containing a `data` object with results and an `error` object if any errors have occured. The `data` object contains the following:
 
 **Facility Details**
 | Output Name | Description |
