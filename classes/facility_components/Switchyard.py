@@ -1,3 +1,4 @@
+import math
 from typing import List, Union
 from functools import cached_property
 from pydantic import (
@@ -40,11 +41,6 @@ class Switchyard(CostModelComponent):
     def _unit_cost(self) -> NonNegativeFloat:
         return self._cost_factor.multiplier_a * (
             self._cost_factor.multiplier_b * 
-            self.cost_model_context.num_units ** 
-            self._cost_factor.power_factor + 
-            (
-                self._cost_factor.multiplier_c * 
-                self.cost_model_context.num_units + 
-                self._cost_factor.additional_cost
-            )
+            math.log(self.cost_model_context.num_units) + 
+            self._cost_factor.additional_cost
         )

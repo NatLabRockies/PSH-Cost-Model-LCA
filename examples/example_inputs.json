@@ -29,7 +29,7 @@
 	"max_gross_head_ft": 1560,
 	"max_tunnel_diameter_ft": 35,
 	"max_tunnel_velocity_fps": 23,
-	"max_unit_capacity_mw": 350,
+	"max_unit_capacity_mw": 200,
 	"min_num_units": 2,
 	"mob_demob": 5,
 	"model_types": [
