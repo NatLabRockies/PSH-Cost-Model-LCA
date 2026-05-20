@@ -1,5 +1,5 @@
-substation_voltage_kv_min,substation_voltage_kv_max,multiplier_a,multiplier_b,multiplier_c,power_factor,additional_cost
-,160,1E6,-0.0643,1.0743,2,-0.48
-160,230,1E6,-0.1,1.6,2,- 1.1
-230,345,1E6,-0.1607,3.1007,2,- 1.91
-345,,1E6,-0.6286,8.3086,2,-6.45
+substation_voltage_kv_min,substation_voltage_kv_max,multiplier_a,multiplier_b,additional_cost
+,160,1E6,2.0594,-0.0499
+160,230,1E6,2.9465,-0.3771
+230,345,1E6,6.6498,-1.1501
+345,,1E6,12.258,-0.6591

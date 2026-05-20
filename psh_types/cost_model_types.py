@@ -381,8 +381,6 @@ class SurfacePenstockCostFactor(BaseModel):
 class SwitchyardCostFactor(BaseModel):
     multiplier_a: float
     multiplier_b: float
-    multiplier_c: float
-    power_factor: float
     additional_cost: float
 
 class TransmissionLineCostFactor(BaseModel):
