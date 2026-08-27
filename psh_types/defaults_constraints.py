@@ -86,7 +86,7 @@ defaultsAndConstraints = {
     "upper_reservoir_surface_area_acre": {
         "default": 190,
         "min": reservoirConstraints["surface_area_acre"]["min"],
-        "max": reservoirConstraints["surface_area_acre"]["min"]
+        "max": reservoirConstraints["surface_area_acre"]["max"]
     },
     "upper_reservoir_liner_material": {
         "default": LinerMaterial.geomembrane_single,
@@ -115,7 +115,7 @@ defaultsAndConstraints = {
     "lower_reservoir_surface_area_acre": {
         "default": 160,
         "min": reservoirConstraints["surface_area_acre"]["min"],
-        "max": reservoirConstraints["surface_area_acre"]["min"]
+        "max": reservoirConstraints["surface_area_acre"]["max"]
     },
     "lower_reservoir_liner_material": {
         "default": LinerMaterial.geomembrane_single,
