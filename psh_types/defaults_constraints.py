@@ -24,7 +24,7 @@ reservoirConstraints = {
     },
     "surface_area_acre": {
         "min": 1,
-        "max": 300
+        "max": 115000000
     }
 }
 
@@ -37,7 +37,7 @@ damConstraints = {
     "length_ft": {
         "default": 1100,
         "min": 1,
-        "max": 5000
+        "max": 40000
     }
 }
 
