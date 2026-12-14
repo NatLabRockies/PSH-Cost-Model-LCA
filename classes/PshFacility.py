@@ -154,6 +154,7 @@ class PshFacility(BaseModel):
         """
         return {
             'mean_gen_power_mw': self.mean_gen_power_mw,
+            'max_gen_power_mw': self.max_gen_power_mw,
         }
 
     @field_validator('model_types', mode='after')
